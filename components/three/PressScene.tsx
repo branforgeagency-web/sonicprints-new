@@ -1,0 +1,627 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { createHeroFx, HERO_INTRO } from "./heroFx";
+import { BRAND, disposeTree, mountStage } from "./stage";
+import { FONT, labelTexture, type Painter } from "./textures";
+
+/* ------------------------------------------------------------------ */
+/* Home hero — "The Paper Run".                                        */
+/* One continuous paper web falls between two press rollers: it goes   */
+/* in blank and comes out printed with SonicPrints work. The paper     */
+/* ripples, bends away from the cursor, and on scroll the camera       */
+/* glides down onto the fresh print until paper fills the frame.       */
+/* ------------------------------------------------------------------ */
+
+const PAPER_W = 3.0; // across the web
+const TILE = 12; // world length of one repeat of the print artwork (4096px at 1024px / 3 units)
+const SPEED = 0.42; // web speed, units per second
+const ROLLER_R = 0.55;
+const ROLLER_LEN = 3.5;
+const SEG_L = 520;
+const SEG_W = 40;
+
+const PAPER = "#f7f4ee";
+const INK = "#001408";
+const ACCENT = "#bd5501";
+
+/* the web's route: from high behind, down through the nip at the origin, out toward the viewer */
+const ROUTE = [
+  [0, 8.5, -5.2],
+  [0, 4.6, -2.6],
+  [0, 1.6, -0.45],
+  [0, 0, 0],
+  [0, -1.3, 0.38],
+  [0, -2.35, 1.55],
+  [0, -2.7, 3.3],
+  [0, -2.45, 5.2],
+  [0, -2.85, 7.2],
+  [0, -2.6, 9.6],
+  [0, -2.9, 12],
+] as const;
+
+/* ------------------------------------------------------------------ */
+/* Print artwork: four panels on one long sheet (1024 × 4096)          */
+/* ------------------------------------------------------------------ */
+
+function cropMarks(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.strokeStyle = "rgba(0,20,8,0.55)";
+  ctx.lineWidth = 2;
+  const m = 18;
+  const l = 34;
+  for (const [cx, cy, sx, sy] of [
+    [x, y, -1, -1],
+    [x + w, y, 1, -1],
+    [x, y + h, -1, 1],
+    [x + w, y + h, 1, 1],
+  ] as const) {
+    ctx.beginPath();
+    ctx.moveTo(cx + sx * m, cy);
+    ctx.lineTo(cx + sx * (m + l), cy);
+    ctx.moveTo(cx, cy + sy * m);
+    ctx.lineTo(cx, cy + sy * (m + l));
+    ctx.stroke();
+  }
+}
+
+function registration(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.strokeStyle = "rgba(0,20,8,0.6)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.moveTo(x - r * 1.6, y);
+  ctx.lineTo(x + r * 1.6, y);
+  ctx.moveTo(x, y - r * 1.6);
+  ctx.lineTo(x, y + r * 1.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.45, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function wordmark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, fg: string, align: CanvasTextAlign = "left") {
+  ctx.font = `900 ${size}px ${FONT}`;
+  ctx.textBaseline = "alphabetic";
+  const ws = ctx.measureText("Sonic").width;
+  const wp = ctx.measureText("Prints").width;
+  const x0 = align === "center" ? x - (ws + wp) / 2 : x;
+  ctx.textAlign = "left";
+  ctx.fillStyle = fg;
+  ctx.fillText("Sonic", x0, y);
+  ctx.fillStyle = ACCENT;
+  ctx.fillText("Prints", x0 + ws, y);
+}
+
+const printSheet: Painter = (ctx, w, h) => {
+  const P = h / 4; // panel height (1024)
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, w, h);
+
+  const mx = 96; // print area inset
+  const iw = w - mx * 2;
+
+  for (let i = 0; i < 4; i++) {
+    const top = i * P;
+    const y = top + 110;
+    const ih = P - 220;
+
+    /* trim marks, registration targets and a colour bar, like a real press sheet */
+    cropMarks(ctx, mx, y, iw, ih);
+    registration(ctx, mx / 2, top + P / 2, 14);
+    registration(ctx, w - mx / 2, top + P / 2, 14);
+    const bars = [INK, "#1d3a2a", "#4d6b5a", ACCENT, "#d9894a", "#e8c9a6"];
+    bars.forEach((c, k) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(mx + k * 30, top + 42, 26, 18);
+    });
+    ctx.fillStyle = "rgba(0,20,8,0.45)";
+    ctx.font = `500 15px ${FONT}`;
+    ctx.textAlign = "right";
+    ctx.fillText(`SONICPRINTS · SHEET 0${i + 1} · GANDHIPURAM PRESS`, w - mx, top + 58);
+    ctx.textAlign = "left";
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mx, y, iw, ih);
+    ctx.clip();
+
+    if (i === 0) {
+      /* brand board */
+      ctx.fillStyle = INK;
+      ctx.fillRect(mx, y, iw, ih);
+      ctx.fillStyle = ACCENT;
+      ctx.beginPath();
+      ctx.arc(mx + iw - 120, y + 150, 260, 0, Math.PI * 2);
+      ctx.fill();
+      wordmark(ctx, mx + 60, y + ih * 0.62, 132, PAPER);
+      ctx.fillStyle = "rgba(247,244,238,0.7)";
+      ctx.font = `500 30px ${FONT}`;
+      ctx.fillText("WE DON'T JUST PRINT. WE BUILD BRANDS.", mx + 64, y + ih * 0.62 + 70);
+      ctx.fillStyle = "rgba(247,244,238,0.35)";
+      ctx.fillRect(mx + 64, y + ih - 90, iw - 128, 2);
+      ctx.font = `500 22px ${FONT}`;
+      ctx.fillStyle = "rgba(247,244,238,0.6)";
+      ctx.fillText("CUSTOM PRINTING · COIMBATORE", mx + 64, y + ih - 50);
+    } else if (i === 1) {
+      /* business cards, 2 × 3 */
+      const gap = 28;
+      const cw = (iw - gap) / 2;
+      const ch = (ih - gap * 2) / 3;
+      for (let r = 0; r < 3; r++)
+        for (let c = 0; c < 2; c++) {
+          const x = mx + c * (cw + gap);
+          const yy = y + r * (ch + gap);
+          const dark = (r + c) % 2 === 0;
+          ctx.fillStyle = dark ? INK : "#efe9de";
+          ctx.fillRect(x, yy, cw, ch);
+          wordmark(ctx, x + 34, yy + ch * 0.48, 46, dark ? PAPER : INK);
+          ctx.fillStyle = dark ? "rgba(247,244,238,0.6)" : "rgba(0,20,8,0.55)";
+          ctx.font = `500 17px ${FONT}`;
+          ctx.fillText("info@sonicprints.in  ·  +91 73387 53815", x + 36, yy + ch - 34);
+          ctx.fillStyle = ACCENT;
+          ctx.fillRect(x + cw - 56, yy + 30, 24, 24);
+        }
+    } else if (i === 2) {
+      /* poster */
+      ctx.fillStyle = ACCENT;
+      ctx.fillRect(mx, y, iw, ih);
+      ctx.fillStyle = INK;
+      ctx.font = `900 150px ${FONT}`;
+      ctx.fillText("PRINT", mx + 50, y + 210);
+      ctx.fillText("YOUR", mx + 50, y + 360);
+      ctx.fillText("BRAND", mx + 50, y + 510);
+      ctx.fillStyle = PAPER;
+      ctx.font = `900 64px ${FONT}`;
+      ctx.fillText("ON ANYTHING.", mx + 56, y + 610);
+      ctx.fillStyle = "rgba(0,20,8,0.75)";
+      ctx.font = `500 22px ${FONT}`;
+      ctx.fillText("12 READY-MADE KITS  ·  QUOTE IN 2 WORKING HOURS", mx + 56, y + ih - 46);
+    } else {
+      /* product labels + sticker sheet */
+      const items = ["CARDS", "MUGS", "TEES", "BOXES", "BANNERS", "TOTES"];
+      const cols = 3;
+      const cell = iw / cols;
+      items.forEach((label, k) => {
+        const cx = mx + (k % cols) * cell + cell / 2;
+        const cy = y + 170 + Math.floor(k / cols) * 300;
+        ctx.fillStyle = k % 2 ? INK : ACCENT;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 108, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,20,8,0.3)";
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 122, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = PAPER;
+        ctx.textAlign = "center";
+        ctx.font = `900 64px ${FONT}`;
+        ctx.fillText("SP", cx, cy + 10);
+        ctx.font = `700 18px ${FONT}`;
+        ctx.fillText(label, cx, cy + 48);
+        ctx.textAlign = "left";
+      });
+      wordmark(ctx, mx + iw / 2, y + ih - 40, 54, INK, "center");
+    }
+    ctx.restore();
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Paper web geometry: a strip along the route, width along world X    */
+/* uv = (across 0..1, arc length)                                      */
+/* ------------------------------------------------------------------ */
+
+function buildWeb(curve: THREE.CatmullRomCurve3) {
+  const pts = curve.getSpacedPoints(SEG_L);
+  const length = curve.getLength();
+  const pos = new Float32Array((SEG_L + 1) * (SEG_W + 1) * 3);
+  const nor = new Float32Array(pos.length);
+  const uv = new Float32Array((SEG_L + 1) * (SEG_W + 1) * 2);
+  const X = new THREE.Vector3(1, 0, 0);
+  const t = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  for (let i = 0; i <= SEG_L; i++) {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(SEG_L, i + 1)];
+    t.subVectors(b, a).normalize();
+    n.crossVectors(t, X).normalize();
+    const s = (i / SEG_L) * length;
+    for (let j = 0; j <= SEG_W; j++) {
+      const u = j / SEG_W;
+      const k = i * (SEG_W + 1) + j;
+      pos.set([(u - 0.5) * PAPER_W, pts[i].y, pts[i].z], k * 3);
+      nor.set([n.x, n.y, n.z], k * 3);
+      uv.set([u, s], k * 2);
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < SEG_L; i++)
+    for (let j = 0; j < SEG_W; j++) {
+      const a = i * (SEG_W + 1) + j;
+      const b = a + SEG_W + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+
+  // arc length of the nip (closest sample to the origin)
+  let nip = 0;
+  let best = Infinity;
+  pts.forEach((p, i) => {
+    const d = p.lengthSq();
+    if (d < best) {
+      best = d;
+      nip = (i / SEG_L) * length;
+    }
+  });
+  return { geo, length, nip };
+}
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+
+function heroProgress(host: HTMLElement) {
+  const section = host.closest("section") ?? host;
+  const r = section.getBoundingClientRect();
+  const run = r.height - window.innerHeight;
+  if (run < 8) return clamp01(window.scrollY / Math.max(1, window.innerHeight));
+  return clamp01(-r.top / run);
+}
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,0.8)");
+  g.addColorStop(0.4, "rgba(255,255,255,0.18)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(c);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+
+/* ------------------------------------------------------------------ */
+/* Component                                                           */
+/* ------------------------------------------------------------------ */
+
+export default function PressScene({ className = "" }: { className?: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+
+    return mountStage(
+      host,
+      ({ scene, camera, pointer, renderer, reduced }) => {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.92;
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
+        scene.environment = envTex;
+        scene.environmentIntensity = 0.5;
+        scene.fog = new THREE.Fog(BRAND.ink, 14, 30);
+
+        /* lights: soft key from upper left, warm rim from behind, cool fill */
+        scene.add(new THREE.HemisphereLight(0xe8efe9, 0x001408, 0.32));
+        const key = new THREE.DirectionalLight(0xfff6ea, 1.25);
+        key.position.set(-4, 8, 6);
+        const rim = new THREE.DirectionalLight(0xff9a50, 1.3);
+        rim.position.set(3, 2, -7);
+        const fill = new THREE.DirectionalLight(0xbcd2c6, 0.45);
+        fill.position.set(7, -1, 4);
+        scene.add(key, rim, fill);
+
+        const world = new THREE.Group();
+        scene.add(world);
+
+        /* paper web */
+        const curve = new THREE.CatmullRomCurve3(ROUTE.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, "centripetal");
+        const web = buildWeb(curve);
+        const sheet = labelTexture(1024, 4096, printSheet);
+        sheet.texture.wrapT = THREE.RepeatWrapping;
+        sheet.texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        let alive = true;
+        document.fonts?.ready.then(() => alive && sheet.repaint());
+
+        const u = {
+          uTime: { value: 0 },
+          uOffset: { value: 0 },
+          uFlutter: { value: 1 },
+          uNip: { value: web.nip },
+          uReveal: { value: reduced ? 1e3 : 0 },
+          uPointer: { value: new THREE.Vector3(0, 0, 99) },
+          uPush: { value: 0 },
+          uBlank: { value: new THREE.Color(PAPER) },
+          uInkLine: { value: new THREE.Color(0xff8a2a) },
+        };
+        const paperMat = new THREE.MeshStandardMaterial({
+          map: sheet.texture,
+          roughness: 0.86,
+          metalness: 0,
+          envMapIntensity: 0.18,
+          side: THREE.DoubleSide,
+          flatShading: true,
+        });
+        paperMat.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, u);
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              "#include <common>",
+              /* glsl */ `#include <common>
+              uniform float uTime, uOffset, uFlutter, uNip, uPush;
+              uniform vec3 uPointer;
+              varying float vS;`,
+            )
+            .replace(
+              "#include <begin_vertex>",
+              /* glsl */ `
+              float s = uv.y;
+              vS = s;
+              float down = smoothstep(uNip + 0.6, uNip + 4.5, s);
+              float up = 1.0 - smoothstep(uNip - 4.0, uNip - 0.8, s);
+              float amp = (0.085 * down + 0.05 * up) * uFlutter;
+              float across = uv.x - 0.5;
+              float d = sin(s * 1.25 - uTime * 1.7 + across * 1.6) * amp
+                      + sin(s * 0.55 - uTime * 0.8) * amp * 0.7
+                      + across * across * 0.18 * down * uFlutter;
+              // the cursor presses a soft dent into the sheet
+              vec3 q = position - uPointer;
+              d -= exp(-dot(q, q) / 0.55) * 0.42 * uPush;
+              vec3 transformed = position + normal * d;`,
+            )
+            .replace(
+              "#include <uv_vertex>",
+              /* glsl */ `#include <uv_vertex>
+              #ifdef USE_MAP
+                vMapUv = vec2(uv.x, (uOffset - uv.y) / ${TILE.toFixed(1)});
+              #endif`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              "#include <common>",
+              /* glsl */ `#include <common>
+              uniform float uNip, uReveal;
+              uniform vec3 uBlank, uInkLine;
+              varying float vS;`,
+            )
+            .replace(
+              "#include <map_fragment>",
+              /* glsl */ `
+              if (vS > uReveal) discard;
+              float printed = smoothstep(uNip - 0.05, uNip + 0.35, vS) * (gl_FrontFacing ? 1.0 : 0.0);
+              #ifdef USE_MAP
+                vec4 texel = texture2D(map, vMapUv);
+                diffuseColor.rgb *= mix(uBlank, texel.rgb, printed);
+              #endif
+              // fibre: a faint, fixed paper grain
+              diffuseColor.rgb *= 0.985 + 0.03 * fract(sin(dot(floor(vMapUv * vec2(900.0, 3600.0)), vec2(12.9898, 78.233))) * 43758.5453);`,
+            )
+            .replace(
+              "#include <emissivemap_fragment>",
+              /* glsl */ `#include <emissivemap_fragment>
+              // a thin glint of wet ink right where the sheet leaves the rollers
+              float wet = exp(-pow((vS - uNip - 0.42) / 0.07, 2.0));
+              totalEmissiveRadiance += uInkLine * wet * 0.35 * (gl_FrontFacing ? 1.0 : 0.0);`,
+            );
+        };
+        const paper = new THREE.Mesh(web.geo, paperMat);
+        paper.frustumCulled = false;
+        world.add(paper);
+
+        /* rollers sit either side of the web at the nip, perpendicular to its travel */
+        const tNip = curve.getTangentAt(curve.getUtoTmapping(web.nip / web.length, 0)).normalize();
+        const nNip = new THREE.Vector3().crossVectors(tNip, new THREE.Vector3(1, 0, 0)).normalize();
+        const press = new THREE.Group();
+        world.add(press);
+
+        const rollerGeo = new THREE.CylinderGeometry(ROLLER_R, ROLLER_R, ROLLER_LEN, 96, 1);
+        rollerGeo.rotateZ(Math.PI / 2);
+        // the ink roller prints the face of the sheet you see, so it sits on the front (+n) side
+        const inkRoller = new THREE.Mesh(
+          rollerGeo,
+          new THREE.MeshPhysicalMaterial({ color: BRAND.accent, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 }),
+        );
+        inkRoller.position.copy(nNip).multiplyScalar(ROLLER_R + 0.012);
+        const chromeRoller = new THREE.Mesh(rollerGeo, new THREE.MeshStandardMaterial({ color: 0xd6dad8, metalness: 1, roughness: 0.16 }));
+        chromeRoller.position.copy(nNip).multiplyScalar(-(ROLLER_R + 0.012));
+        press.add(inkRoller, chromeRoller);
+
+        // machined shafts and hubs
+        const steel = new THREE.MeshStandardMaterial({ color: 0x9aa39e, metalness: 1, roughness: 0.3 });
+        const graphite = new THREE.MeshStandardMaterial({ color: 0x18201b, metalness: 0.6, roughness: 0.42 });
+        const shaftGeo = new THREE.CylinderGeometry(0.11, 0.11, ROLLER_LEN + 1.0, 32).rotateZ(Math.PI / 2);
+        const hubGeo = new THREE.CylinderGeometry(ROLLER_R * 0.62, ROLLER_R * 0.62, 0.06, 64).rotateZ(Math.PI / 2);
+        for (const r of [inkRoller, chromeRoller]) {
+          const shaft = new THREE.Mesh(shaftGeo, steel);
+          shaft.position.copy(r.position);
+          press.add(shaft);
+          for (const side of [-1, 1]) {
+            const hub = new THREE.Mesh(hubGeo, steel);
+            hub.position.copy(r.position).setX(side * (ROLLER_LEN / 2 + 0.03));
+            press.add(hub);
+          }
+        }
+        // side frames, aligned with the pair of rollers
+        const frameGeo = new RoundedBoxGeometry(0.16, ROLLER_R * 4 + 0.7, ROLLER_R * 2 + 0.5, 4, 0.07);
+        const tilt = Math.atan2(nNip.z, nNip.y);
+        for (const side of [-1, 1]) {
+          const frame = new THREE.Mesh(frameGeo, graphite);
+          frame.position.set(side * (ROLLER_LEN / 2 + 0.38), 0, 0);
+          frame.rotation.x = tilt;
+          press.add(frame);
+          const badge = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.16, 0.02, 48).rotateZ(Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: BRAND.accent, metalness: 0.4, roughness: 0.35 }),
+          );
+          badge.position.set(side * (ROLLER_LEN / 2 + 0.47), 0, 0);
+          press.add(badge);
+        }
+
+        // a quiet warm glow behind the nip
+        const glow = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexture(),
+            color: 0xff8a2a,
+            transparent: true,
+            opacity: 0.14,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
+        glow.position.copy(nNip).multiplyScalar(-1.6);
+        glow.scale.setScalar(7);
+        world.add(glow);
+
+        /* a few paper flecks drifting in the light */
+        const FLECKS = window.innerWidth < 640 ? 40 : 80;
+        const fleckPos = new Float32Array(FLECKS * 3);
+        const fleckSeed = new Float32Array(FLECKS);
+        for (let i = 0; i < FLECKS; i++) {
+          fleckPos.set([(Math.random() - 0.5) * 16, (Math.random() - 0.5) * 10, -6 + Math.random() * 12], i * 3);
+          fleckSeed[i] = Math.random() * 10;
+        }
+        const fleckGeo = new THREE.BufferGeometry();
+        fleckGeo.setAttribute("position", new THREE.BufferAttribute(fleckPos, 3));
+        const flecks = new THREE.Points(
+          fleckGeo,
+          new THREE.PointsMaterial({
+            color: 0xf7e6d2,
+            size: 0.045,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+          }),
+        );
+        scene.add(flecks);
+
+        /* post-processing: gentle bloom (only real highlights), ink trail, grain, dissolve */
+        const fx = createHeroFx(renderer, scene, camera, { bloom: window.innerWidth >= 640, bloomStrength: 0.22, bloomThreshold: 1.35 });
+
+        /* camera rig: opening shot → hovering over the fresh print */
+        const camFrom = new THREE.Vector3();
+        const camTo = new THREE.Vector3(0.0, -0.2, 4.9);
+        const lookFrom = new THREE.Vector3(0, -0.4, 1.2);
+        const lookTo = new THREE.Vector3(0, -2.65, 4.35);
+        const camPos = new THREE.Vector3();
+        const look = new THREE.Vector3();
+
+        const raycaster = new THREE.Raycaster();
+        const plane = new THREE.Plane();
+        const hit = new THREE.Vector3();
+        const ndc = new THREE.Vector2();
+        const mouseUv = new THREE.Vector2(0.5, 0.5);
+
+        let W = 1;
+        let H = 1;
+        let narrow = false;
+        let prog = 0;
+        let lastProg = 0;
+        let introAt = reduced ? -10 : Infinity;
+        let offset = 0;
+
+        const place = (dive: number, fly: number) => {
+          const e = easeInOut(dive);
+          camPos.lerpVectors(camFrom, camTo, e);
+          camPos.x += pointer.x * 0.35 * (1 - e);
+          camPos.y += pointer.y * 0.2 * (1 - e) + (1 - fly) * 1.2;
+          camPos.z += (1 - fly) * 3.5;
+          camera.position.copy(camPos);
+          look.lerpVectors(lookFrom, lookTo, e);
+          camera.lookAt(look);
+          // beside the copy at first, then centred as the copy leaves
+          const side = 1 - clamp01(dive / 0.45);
+          if (narrow) camera.setViewOffset(W, H, 0, H * 0.22 * side, W, H);
+          else if (W / H < 1.25) camera.setViewOffset(W, H, 0, H * 0.12 * side, W, H);
+          else camera.setViewOffset(W, H, -W * 0.19 * side, 0, W, H);
+        };
+
+        return {
+          resize(w, h) {
+            W = w;
+            H = h;
+            narrow = w / h < 0.8;
+            if (narrow) camFrom.set(5.5, 2.6, 13.5);
+            else camFrom.set(6.4, 2.1, 9.6);
+            fx.setSize(w, h);
+            place(prog, reduced ? 1 : 0);
+          },
+          update(t, dt) {
+            if (!Number.isFinite(introAt) && HERO_INTRO.started) introAt = t;
+            const since = t - introAt;
+            const fly = reduced ? 1 : easeOutCubic(clamp01(since / 2.6));
+
+            const target = heroProgress(host);
+            prog += (target - prog) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+            const speed = dt > 0 ? Math.abs(prog - lastProg) / dt : 0;
+            lastProg = prog;
+            // first half of the pin: the dive; second half: the About sheet slides up over the running press
+            const dive = clamp01(prog / 0.5);
+            place(dive, fly);
+
+            /* the web unrolls through the press on arrival, then runs continuously */
+            if (!reduced) u.uReveal.value = since > 0 ? easeInOut(clamp01(since / 2.8)) * (web.length + 0.5) : 0;
+            offset += dt * SPEED * (0.6 + 0.4 * fly);
+            u.uOffset.value = offset;
+            u.uTime.value = t;
+            u.uFlutter.value = 1 - easeInOut(dive) * 0.75;
+            const spin = (offset / ROLLER_R) % (Math.PI * 2);
+            inkRoller.rotation.x = -spin;
+            chromeRoller.rotation.x = spin;
+
+            /* cursor → a point on a plane through the press, facing the camera */
+            ndc.set(pointer.x, pointer.y);
+            raycaster.setFromCamera(ndc, camera);
+            camera.getWorldDirection(hit);
+            plane.setFromNormalAndCoplanarPoint(hit.negate(), look);
+            const onPlane = raycaster.ray.intersectPlane(plane, hit);
+            if (onPlane) world.worldToLocal(u.uPointer.value.copy(hit));
+            const inside = Math.abs(pointer.x) < 1 && Math.abs(pointer.y) < 1 ? 1 : 0;
+            u.uPush.value += (inside * (reduced ? 0 : 1) - u.uPush.value) * Math.min(1, dt * 3);
+
+            world.rotation.y = pointer.x * 0.05 * (1 - dive);
+            world.rotation.x = -pointer.y * 0.025 * (1 - dive);
+
+            const arr = fleckGeo.attributes.position.array as Float32Array;
+            for (let i = 0; i < FLECKS; i++) {
+              arr[i * 3 + 1] -= dt * (0.08 + (fleckSeed[i] % 1) * 0.1);
+              arr[i * 3] += Math.sin(t * 0.5 + fleckSeed[i]) * dt * 0.06;
+              if (arr[i * 3 + 1] < -5) arr[i * 3 + 1] = 5;
+            }
+            fleckGeo.attributes.position.needsUpdate = true;
+
+            mouseUv.set(pointer.x * 0.5 + 0.5, pointer.y * 0.5 + 0.5);
+            const aberr = 0.0008 + Math.min(0.003, speed * 0.005);
+            const dissolve = 0;
+            fx.update(t, reduced ? 0 : dt, mouseUv, aberr, dissolve);
+          },
+          render: () => fx.render(),
+          dispose() {
+            alive = false;
+            fx.dispose();
+            sheet.texture.dispose();
+            disposeTree(scene);
+            envTex.dispose();
+          },
+        };
+      },
+      { fov: 34, clearColor: BRAND.ink },
+    );
+  }, []);
+
+  return <div ref={hostRef} aria-hidden="true" className={`absolute inset-0 ${className}`} />;
+}

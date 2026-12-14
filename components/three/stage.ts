@@ -16,6 +16,8 @@ export interface StageContext {
 export interface StageScene {
   update?: (elapsed: number, dt: number) => void;
   resize?: (width: number, height: number) => void;
+  /** Draw the frame yourself (e.g. through post-processing); defaults to renderer.render(scene, camera). */
+  render?: () => void;
   dispose: () => void;
 }
 
@@ -56,6 +58,7 @@ export function mountStage(
   const target = new THREE.Vector2();
   const ctx: StageContext = { renderer, scene, camera, pointer, reduced };
   const stage = build(ctx);
+  const draw = () => (stage.render ? stage.render() : renderer.render(scene, camera));
 
   const resize = () => {
     const w = Math.max(1, host.clientWidth);
@@ -64,7 +67,7 @@ export function mountStage(
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     stage.resize?.(w, h);
-    if (reduced) renderer.render(scene, camera);
+    if (reduced) draw();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -96,12 +99,12 @@ export function mountStage(
     elapsed += dt;
     pointer.lerp(target, 1 - Math.exp(-dt * pointerEase));
     stage.update?.(elapsed, dt);
-    renderer.render(scene, camera);
+    draw();
   };
 
   if (reduced) {
     stage.update?.(0, 0);
-    renderer.render(scene, camera);
+    draw();
   } else {
     raf = requestAnimationFrame(tick);
   }

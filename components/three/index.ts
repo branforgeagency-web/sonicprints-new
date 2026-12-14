@@ -5,3 +5,6 @@ export { default as PipelineScene } from "./PipelineScene";
 export { default as PrintOrbitScene } from "./PrintOrbitScene";
 export { default as QuoteScene } from "./QuoteScene";
 export { default as AudienceScene } from "./AudienceScene";
+export { HERO_INTRO } from "./heroFx";
+export { default as PressScene } from "./PressScene";
+export { default as InkImage } from "./InkImage";

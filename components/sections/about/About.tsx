@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, type SyntheticEvent } from "react";
+import { InkImage } from "@/components/three";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -18,6 +19,8 @@ const HEADING = ["Built Around", "Your Brand"];
 const BODY =
   "At SonicPrints, we print on whatever you bring us — from business cards and tote bags to caps, standees and exhibition displays — and bundle it all into ready-made kits for every stage of your brand.";
 const INDEX = "SonicPrints / 12 Kits";
+/** Colour-bar chips on the sheet's top edge — same as the press sheets in the hero. */
+const PRESS_CHIPS = ["#001408", "#1d3a2a", "#4d6b5a", "#bd5501", "#d9894a", "#e8c9a6"];
 
 const IMAGES = {
   main: {
@@ -55,6 +58,84 @@ const CSS = `
   background: #f7f7f5;
   color: var(--brand-ink);
   font-family: var(--font-sans);
+}
+
+/* The About page is the next sheet off the press: it rides up over the pinned hero. */
+.nf-root.nf-sheet {
+  --sheet-r: clamp(26px, 3vw, 48px);
+  z-index: 10;
+  margin-top: -100svh;
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  box-shadow: 0 -30px 80px -10px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+.nf-press {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 6;
+  height: 46px;
+  pointer-events: none;
+  color: rgba(0, 20, 8, 0.45);
+}
+.nf-press-crop {
+  position: absolute;
+  top: 16px;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(0, 20, 8, 0.4);
+  border-style: solid;
+  border-width: 0;
+}
+.nf-press-crop.l {
+  left: 2.2%;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.nf-press-crop.r {
+  right: 2.2%;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.nf-press-bar {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nf-press-chips {
+  display: flex;
+  gap: 3px;
+}
+.nf-press-chips i {
+  display: block;
+  width: 12px;
+  height: 8px;
+}
+.nf-press-reg {
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-root.nf-sheet {
+    margin-top: 0;
+  }
+}
+@media (max-width: 620px) {
+  .nf-press-bar .nf-press-label {
+    display: none;
+  }
 }
 
 /* Title */
@@ -136,6 +217,13 @@ const CSS = `
   object-fit: cover;
   transition: transform 1.3s var(--ease-out);
   will-change: transform;
+}
+/* WebGL takes over the photo once its texture is on screen (InkImage) */
+.nf-figure img {
+  transition: transform 1.3s var(--ease-out), opacity 0.4s ease;
+}
+.nf-figure[data-gl-ready] img {
+  opacity: 0;
 }
 .nf-overlay {
   position: absolute;
@@ -437,7 +525,7 @@ export default function About() {
           io.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.18 },
     );
     io.observe(root);
 
@@ -476,8 +564,24 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" ref={rootRef} className="nf-root" aria-labelledby="about-title">
+    <section id="about" ref={rootRef} className="nf-root nf-sheet" aria-labelledby="about-title">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      {/* press-sheet marks: ties this page to the sheets printed in the hero */}
+      <div className="nf-press" aria-hidden="true">
+        <span className="nf-press-crop l" />
+        <span className="nf-press-crop r" />
+        <div className="nf-press-bar">
+          <span className="nf-press-reg" />
+          <span className="nf-press-chips">
+            {PRESS_CHIPS.map((c) => (
+              <i key={c} style={{ background: c }} />
+            ))}
+          </span>
+          <span className="nf-press-label">SonicPrints · Sheet 05 · About</span>
+          <span className="nf-press-reg" />
+        </div>
+      </div>
 
       <h2 id="about-title" className="nf-title">
         {TITLE.map((line) => (
@@ -489,6 +593,7 @@ export default function About() {
 
       <figure className="nf-figure nf-main">
         <img src={IMAGES.main.src} alt={IMAGES.main.alt} onError={handleImageError} draggable={false} />
+        <InkImage src={IMAGES.main.src} focusY={0.58} zoom={1.08} />
         <span className="nf-overlay" aria-hidden="true" />
       </figure>
 
@@ -502,6 +607,7 @@ export default function About() {
       <aside className="nf-aside">
         <figure className="nf-figure nf-side">
           <img src={IMAGES.side.src} alt={IMAGES.side.alt} onError={handleImageError} draggable={false} />
+          <InkImage src={IMAGES.side.src} focusY={0.57} zoom={1.12} />
           <span className="nf-overlay" aria-hidden="true" />
         </figure>
         <div className="nf-right-text">

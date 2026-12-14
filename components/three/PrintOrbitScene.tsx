@@ -7,6 +7,7 @@ import { PAINT } from "./painters";
 import { createMorphPoints, sampleSphere } from "./morphPoints";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { labelTexture, type Painter } from "./textures";
+import { createHeroFx, HERO_INTRO } from "./heroFx";
 
 /* ------------------------------------------------------------------ */
 /* Tuning                                                              */
@@ -328,6 +329,27 @@ function glowTexture() {
 }
 
 
+/* ------------------------------------------------------------------ */
+/* Scroll journey                                                      */
+/* ------------------------------------------------------------------ */
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+
+/** How far the pinned hero has been scrolled through: 0 at the top, 1 when it lets go. */
+function heroProgress(host: HTMLElement) {
+  const section = host.closest("section") ?? host;
+  const r = section.getBoundingClientRect();
+  const run = r.height - window.innerHeight;
+  if (run < 8) return clamp01(window.scrollY / Math.max(1, window.innerHeight));
+  return clamp01(-r.top / run);
+}
+
+/* ------------------------------------------------------------------ */
+/* Component                                                           */
+/* ------------------------------------------------------------------ */
+
 export default function PrintOrbitScene({
   className = "",
 }: {
@@ -368,6 +390,10 @@ export default function PrintOrbitScene({
             holder,
             base: (i / all.length) * Math.PI * 2,
             phase: Math.random() * Math.PI * 2,
+            /* cursor push: spring offset + velocity */
+            off: new THREE.Vector3(),
+            vel: new THREE.Vector3(),
+            spin: 0,
           };
         });
         document.fonts.ready
@@ -405,15 +431,13 @@ export default function PrintOrbitScene({
         world.add(halo);
 
         /* orbit track */
-        const track = new THREE.Mesh(
-          new THREE.RingGeometry(0.995, 1.005, 160),
-          new THREE.MeshBasicMaterial({
-            color: BRAND.accent,
-            transparent: true,
-            opacity: 0.35,
-            side: THREE.DoubleSide,
-          }),
-        );
+        const trackMat = new THREE.MeshBasicMaterial({
+          color: BRAND.accent,
+          transparent: true,
+          opacity: 0.35,
+          side: THREE.DoubleSide,
+        });
+        const track = new THREE.Mesh(new THREE.RingGeometry(0.995, 1.005, 160), trackMat);
         track.rotation.x = -Math.PI / 2;
         track.scale.set(RX, RZ, 1);
         track.position.y = -1.55;
@@ -447,10 +471,7 @@ export default function PrintOrbitScene({
           emissiveIntensity: 0.25,
         });
         // Emitter at the foot only, so the beam fires upward and leaves the core in view.
-        const head = new THREE.Mesh(
-          new THREE.BoxGeometry(0.55, 0.2, 0.32),
-          headMat,
-        );
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.32), headMat);
         head.position.y = -1.95;
         beam.add(head);
         beam.add(glow, core);
@@ -464,10 +485,7 @@ export default function PrintOrbitScene({
         const sparkVel = new Float32Array(SPARKS * 3);
         const sparkLife = new Float32Array(SPARKS);
         const sparkGeo = new THREE.BufferGeometry();
-        sparkGeo.setAttribute(
-          "position",
-          new THREE.BufferAttribute(sparkPos, 3),
-        );
+        sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
         const sparks = new THREE.Points(
           sparkGeo,
           new THREE.PointsMaterial({
@@ -484,99 +502,142 @@ export default function PrintOrbitScene({
         let nextSpark = 0;
         let spawnDebt = 0;
 
-        /* ink dust */
-        const DUST = 420;
+        /* ink dust — streaks toward the camera as you dive in */
+        const DUST = 520;
         const dustPos = new Float32Array(DUST * 3);
         for (let i = 0; i < DUST; i++) {
           dustPos[i * 3] = (Math.random() - 0.5) * 30;
           dustPos[i * 3 + 1] = (Math.random() - 0.5) * 16;
-          dustPos[i * 3 + 2] = (Math.random() - 0.5) * 14 - 3;
+          dustPos[i * 3 + 2] = (Math.random() - 0.5) * 26 - 3;
         }
         const dustGeo = new THREE.BufferGeometry();
         dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-        const dust = new THREE.Points(
-          dustGeo,
-          new THREE.PointsMaterial({
-            color: BRAND.accent,
-            size: 0.05,
-            transparent: true,
-            opacity: 0.5,
-            depthWrite: false,
-          }),
-        );
+        const dustMat = new THREE.PointsMaterial({
+          color: BRAND.accent,
+          size: 0.05,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        });
+        const dust = new THREE.Points(dustGeo, dustMat);
         scene.add(dust);
+
+        /* post-processing */
+        const narrowScreen = window.innerWidth < 640;
+        const fx = createHeroFx(renderer, scene, camera, { bloom: !narrowScreen });
 
         const beamWorld = new THREE.Vector3();
         const tmp = new THREE.Vector3();
+        const ndc = new THREE.Vector3();
+        const mouseUv = new THREE.Vector2(0.5, 0.5);
         let orbit = 0;
+        let W = 1;
+        let H = 1;
+        let narrow = false;
+        let baseZ = 14.5;
+        let prog = 0; // smoothed scroll progress
+        let lastProg = 0;
+        let introAt = reduced ? -10 : Infinity;
+
+        const frame = (pr: number, fly: number) => {
+          // pr: scroll journey 0..1; fly: intro fly-in 0..1
+          const dive = easeInOut(clamp01(pr / 0.82));
+          const z = baseZ - (baseZ - 0.4) * Math.pow(dive, 1.15) + (1 - fly) * 16;
+          camera.position.set(pointer.x * 0.6 * (1 - dive), 2.3 - dive * 2.1 + (1 - fly) * 3, z);
+          camera.lookAt(0, -0.2 + dive * 0.2, 0);
+          // the scene starts beside the copy, then slides to centre as the copy leaves
+          const side = 1 - clamp01(pr / 0.4);
+          if (narrow) camera.setViewOffset(W, H, 0, H * 0.2 * side, W, H);
+          else if (W / H < 1.25) camera.setViewOffset(W, H, 0, H * 0.12 * side, W, H);
+          else camera.setViewOffset(W, H, -W * 0.2 * side, 0, W, H);
+          return dive;
+        };
 
         return {
           resize: (w, h) => {
-            const narrow = w / h < 0.8;
+            W = w;
+            H = h;
+            narrow = w / h < 0.8;
             cloud.uniforms.uSize.value = narrow ? 2.4 : 4.6;
             // Phones: pull in closer and let the orbit run off the sides, so the core stays big.
-            camera.position.set(0, 2.3, narrow ? 19 : 14.5);
-            camera.lookAt(0, -0.2, 0);
-            // Desktop: scene sits right of the copy. Phones: above it.
-            if (narrow) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
-            else if (w / h < 1.25)
-              camera.setViewOffset(w, h, 0, h * 0.12, w, h);
-            else camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
+            baseZ = narrow ? 19 : 14.5;
+            fx.setSize(w, h);
+            frame(prog, reduced ? 1 : 0);
           },
           update: (t, dt) => {
-            const scroll = Math.min(
-              1,
-              window.scrollY / Math.max(1, window.innerHeight),
-            );
-            orbit += dt * SPEED * (1 + scroll * 2.5);
+            if (!Number.isFinite(introAt) && HERO_INTRO.started) introAt = t;
+            const since = t - introAt; // negative / -Infinity until the loader lifts
+            const fly = reduced ? 1 : easeOutCubic(clamp01(since / 2.4));
 
-            world.rotation.set(
-              0.16 + scroll * 0.35 - pointer.y * 0.06,
-              pointer.x * 0.14,
-              0,
-            );
-            world.position.y = scroll * 2.2;
+            /* scroll: smoothed so the camera glides, plus speed for the fringe */
+            const target = heroProgress(host);
+            prog += (target - prog) * (reduced ? 1 : 1 - Math.exp(-dt * 6));
+            const speed = dt > 0 ? Math.abs(prog - lastProg) / dt : 0;
+            lastProg = prog;
+            const dive = frame(prog, fly);
+
+            orbit += dt * SPEED * (1 + dive * 3.5) + (1 - fly) * dt * 0.9;
+
+            world.rotation.set(0.16 + dive * 0.25 - pointer.y * 0.06 * (1 - dive), pointer.x * 0.14 + (1 - fly) * 1.4, dive * 0.25);
+            world.position.y = 0;
 
             beam.getWorldPosition(beamWorld);
             shared.uBeamX.value = beamWorld.x;
 
+            /* products orbit, spiral outward past the camera on the dive, and dodge the cursor */
+            const spread = 1 + dive * 1.9;
+            const aspect = W / H;
             let activity = 0;
             products.forEach((p, i) => {
               const theta = p.base + orbit;
-              const intro = reduced
-                ? 1
-                : THREE.MathUtils.clamp((t - 0.35 - i * 0.12) / 1, 0, 1);
+              const intro = reduced ? 1 : clamp01((since - 0.5 - i * 0.12) / 1);
+
+              p.holder.getWorldPosition(tmp);
+              ndc.copy(tmp).project(camera);
+              const dx = (ndc.x - pointer.x) * aspect;
+              const dy = ndc.y - pointer.y;
+              const dist = Math.hypot(dx, dy);
+              const reach = 0.42;
+              if (!reduced && dist < reach && ndc.z < 1) {
+                const f = (1 - dist / reach) ** 2 * 26;
+                p.vel.x += (dx / (dist + 1e-4)) * f * dt;
+                p.vel.y += (dy / (dist + 1e-4)) * f * dt;
+                p.spin += f * dt * 0.35 * Math.sign(dx || 1);
+              }
+              // spring back home
+              p.vel.addScaledVector(p.off, -18 * dt);
+              p.vel.multiplyScalar(Math.exp(-4.5 * dt));
+              p.off.addScaledVector(p.vel, dt);
+              p.spin *= Math.exp(-2.2 * dt);
+
               p.holder.position.set(
-                Math.cos(theta) * RX,
-                Math.sin(t * 0.9 + p.phase) * 0.18,
-                Math.sin(theta) * RZ,
+                Math.cos(theta) * RX * spread + p.off.x,
+                Math.sin(t * 0.9 + p.phase) * 0.18 + p.off.y + dive * Math.sin(p.base * 3) * 2.2,
+                Math.sin(theta) * RZ * spread,
               );
               p.holder.rotation.set(
-                Math.sin(t * 0.7 + p.phase) * 0.08,
-                Math.PI / 2 - theta + Math.sin(t * 0.5 + p.phase) * 0.15,
-                Math.sin(t * 0.6 + p.phase) * 0.05,
+                Math.sin(t * 0.7 + p.phase) * 0.08 + p.off.y * 0.4,
+                Math.PI / 2 - theta + Math.sin(t * 0.5 + p.phase) * 0.15 + p.spin,
+                Math.sin(t * 0.6 + p.phase) * 0.05 - p.off.x * 0.3,
               );
               p.holder.scale.setScalar(Math.max(0.0001, easeOutBack(intro)));
 
               // Where is this product relative to the front of the orbit?
               const a = wrap(theta - Math.PI / 2);
-              const state =
-                a > RESET_AT || a < -PRINT_ZONE ? 0 : a <= PRINT_ZONE ? 1 : 2;
-              for (const m of p.prints)
-                (m.userData.print as PrintState).uState.value = state;
-              if (state === 1) {
-                p.holder.getWorldPosition(tmp);
-                activity = Math.max(
-                  activity,
-                  1 - Math.min(1, Math.abs(tmp.x - beamWorld.x) / 1.1),
-                );
+              const state = a > RESET_AT || a < -PRINT_ZONE ? 0 : a <= PRINT_ZONE ? 1 : 2;
+              for (const m of p.prints) (m.userData.print as PrintState).uState.value = state;
+              if (state === 1 && dive < 0.5) {
+                activity = Math.max(activity, 1 - Math.min(1, Math.abs(tmp.x - beamWorld.x) / 1.1));
               }
             });
 
-            /* line + light react to whatever is under it */
+            /* the press fades out as we dive through it */
+            const keep = 1 - clamp01(dive * 2.2);
+            beam.visible = keep > 0.01;
+            trackMat.opacity = 0.35 * keep;
             const pulse = 0.5 + 0.5 * Math.sin(t * 9);
-            glowMat.opacity = 0.35 + activity * 0.45 + pulse * 0.08;
-            beamLight.intensity = 8 + activity * 32;
+            glowMat.opacity = (0.35 + activity * 0.45 + pulse * 0.08) * keep;
+            beamLight.intensity = (8 + activity * 32) * keep;
             headMat.emissiveIntensity = 0.25 + activity * 0.9;
 
             /* sparks fly off in the direction of travel while printing */
@@ -607,23 +668,31 @@ export default function PrintOrbitScene({
             }
             sparkGeo.attributes.position.needsUpdate = true;
 
+            /* the core: same calm sphere — the camera flies into it */
             cloud.update(t, dt);
-            cloud.uniforms.uEnergy.value +=
-              (activity - cloud.uniforms.uEnergy.value) * Math.min(1, dt * 4);
-            coreGroup.rotation.y = t * 0.25;
+            cloud.uniforms.uEnergy.value += (Math.max(activity, dive * 0.25) - cloud.uniforms.uEnergy.value) * Math.min(1, dt * 4);
+            coreGroup.rotation.y = t * 0.25 + dive * 1.5;
             coreGroup.rotation.z = Math.sin(t * 0.3) * 0.12;
-            const d = reduced
-              ? 1
-              : easeOutBack(THREE.MathUtils.clamp((t - 0.1) / 1.1, 0, 1));
+            const d = reduced ? 1 : easeOutBack(clamp01((since - 0.2) / 1.3));
             coreGroup.scale.setScalar(Math.max(0.0001, d));
-            haloMat.opacity =
-              (0.22 + activity * 0.35 + Math.sin(t * 2) * 0.04) * d;
-            halo.scale.setScalar(6.5 + activity * 1.5);
+            haloMat.opacity = (0.22 + activity * 0.35 + Math.sin(t * 2) * 0.04) * d * (1 - dive * 0.6);
+            halo.scale.setScalar(6.5 + activity * 1.5 + dive * 2);
             track.rotation.z = -t * 0.05;
             dust.rotation.y = t * 0.015;
             dust.position.y = Math.sin(t * 0.25) * 0.3;
+            dust.position.z = dive * 14;
+            dustMat.size = 0.05 + dive * 0.07;
+            dustMat.opacity = 0.5 + dive * 0.3;
+
+            /* post: cursor ink, speed fringe, ink-dissolve into the About section */
+            mouseUv.set(pointer.x * 0.5 + 0.5, pointer.y * 0.5 + 0.5);
+            const aberr = 0.0015 + Math.min(0.005, speed * 0.008) + dive * 0.002;
+            const dissolve = reduced ? (prog > 0.85 ? 1 : 0) : clamp01((prog - 0.7) / 0.27);
+            fx.update(t, reduced ? 0 : dt, mouseUv, aberr, dissolve);
           },
+          render: () => fx.render(),
           dispose: () => {
+            fx.dispose();
             cloud.dispose();
             disposeTree(world);
             disposeTree(dust);
@@ -634,11 +703,5 @@ export default function PrintOrbitScene({
     );
   }, []);
 
-  return (
-    <div
-      ref={hostRef}
-      aria-hidden="true"
-      className={`absolute inset-0 ${className}`}
-    />
-  );
+  return <div ref={hostRef} aria-hidden="true" className={`absolute inset-0 ${className}`} />;
 }
