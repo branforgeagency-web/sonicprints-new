@@ -1,26 +1,26 @@
-/* Dashboard theme tokens — plain CSS (no CSS modules in this project), scoped to `.dash`. */
+/* Dashboard theme tokens — derived from root theme CSS vars, scoped to `.dash`. */
 
 .dash {
-  --d-bg: #000d05;
-  --d-surface: #001408;
-  --d-card: #04200f;
-  --d-hover: rgba(247, 244, 238, 0.06);
-  --d-border: rgba(247, 244, 238, 0.08);
-  --d-text: #f7f4ee;
-  --d-muted: rgba(247, 244, 238, 0.55);
-  --d-grid: rgba(247, 244, 238, 0.08);
+  --d-bg: var(--d-dark-bg);
+  --d-surface: var(--brand-ink);
+  --d-card: var(--d-dark-card);
+  --d-hover: color-mix(in srgb, var(--brand-cream) 6%, transparent);
+  --d-border: color-mix(in srgb, var(--brand-cream) 8%, transparent);
+  --d-text: var(--brand-cream);
+  --d-muted: color-mix(in srgb, var(--brand-cream) 55%, transparent);
+  --d-grid: color-mix(in srgb, var(--brand-cream) 8%, transparent);
   color-scheme: dark;
 }
 
 .dash[data-theme="light"] {
-  --d-bg: #f7f4ee;
-  --d-surface: #ffffff;
-  --d-card: #ffffff;
-  --d-hover: rgba(0, 20, 8, 0.05);
-  --d-border: rgba(0, 20, 8, 0.08);
-  --d-text: #001408;
-  --d-muted: rgba(0, 20, 8, 0.55);
-  --d-grid: rgba(0, 20, 8, 0.08);
+  --d-bg: var(--brand-cream);
+  --d-surface: var(--background);
+  --d-card: var(--background);
+  --d-hover: color-mix(in srgb, var(--brand-ink) 5%, transparent);
+  --d-border: color-mix(in srgb, var(--brand-ink) 8%, transparent);
+  --d-text: var(--brand-ink);
+  --d-muted: color-mix(in srgb, var(--brand-ink) 55%, transparent);
+  --d-grid: color-mix(in srgb, var(--brand-ink) 8%, transparent);
   color-scheme: light;
 }
 

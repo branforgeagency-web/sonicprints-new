@@ -19,8 +19,8 @@ function StatusToggle({ on, name, onChange }: { on: boolean; name: string; onCha
       aria-checked={on}
       aria-label={`${on ? "Deactivate" : "Activate"} ${name}`}
       onClick={onChange}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-[#bd5501]/25 focus-visible:outline-none ${
-        on ? "bg-[#0f6b3e]" : "bg-[var(--d-grid)]"
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-accent/25 focus-visible:outline-none ${
+        on ? "bg-[var(--d-success)]" : "bg-[var(--d-grid)]"
       }`}
     >
       <span
@@ -52,7 +52,7 @@ export default function EmployeesView() {
       className: "whitespace-nowrap",
       render: (e) => (
         <span className="flex items-center gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#bd5501]/15 text-sm font-bold text-[#bd5501]">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 text-sm font-bold text-accent">
             {e.name[0]}
           </span>
           <span className="font-semibold">{e.name}</span>
@@ -64,7 +64,7 @@ export default function EmployeesView() {
       key: "email",
       header: "Email",
       render: (e) => (
-        <a href={`mailto:${e.email}`} className="hover:text-[#bd5501] hover:underline">
+        <a href={`mailto:${e.email}`} className="hover:text-accent hover:underline">
           {e.email}
         </a>
       ),
@@ -74,7 +74,7 @@ export default function EmployeesView() {
       header: "Phone",
       className: "whitespace-nowrap",
       render: (e) => (
-        <a href={`tel:${e.phone.replace(/\s/g, "")}`} className="hover:text-[#bd5501]">
+        <a href={`tel:${e.phone.replace(/\s/g, "")}`} className="hover:text-accent">
           {e.phone}
         </a>
       ),
@@ -102,7 +102,7 @@ export default function EmployeesView() {
       render: (e) => (
         <span className="flex items-center gap-3">
           <StatusToggle on={e.active} name={e.name} onChange={() => toggle(e.id)} />
-          <span className={`w-14 text-xs font-semibold ${e.active ? "text-[#2f9a62]" : "text-[var(--d-muted)]"}`}>
+          <span className={`w-14 text-xs font-semibold ${e.active ? "text-[var(--d-success-bright)]" : "text-[var(--d-muted)]"}`}>
             {e.active ? "Active" : "Inactive"}
           </span>
         </span>
@@ -131,7 +131,7 @@ export default function EmployeesView() {
               type="button"
               onClick={() => setFilter(f)}
               className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                filter === f ? "bg-[#bd5501] text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
+                filter === f ? "bg-accent text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
               }`}
             >
               {f}
@@ -150,7 +150,7 @@ export default function EmployeesView() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search employees…"
             aria-label="Search employees"
-            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-[#bd5501]"
+            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-accent"
           />
         </label>
       </div>

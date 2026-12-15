@@ -23,7 +23,7 @@ function Option({ label, values, value, onChange }: { label: string; values: str
             aria-pressed={value === v}
             onClick={() => onChange(v)}
             className={`rounded-xl border px-3.5 py-2 text-sm transition-[border-color,background-color,color,box-shadow] duration-300 active:scale-95 ${
-              value === v ? "border-accent bg-accent/[0.06] font-semibold text-ink shadow-[0_0_0_3px_rgba(189,85,1,0.12)]" : "border-ink/15 bg-white text-ink/75 hover:border-ink/45"
+              value === v ? "border-accent bg-accent/[0.06] font-semibold text-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand-accent)_12%,transparent)]" : "border-ink/15 bg-white text-ink/75 hover:border-ink/45"
             }`}
           >
             {v}
@@ -70,7 +70,7 @@ export default function BuyBox({ product }: { product: Product }) {
         <AddToCart product={product} options={picks} size="md" />
       </div>
 
-      <div className="rounded-[24px] border border-ink/10 bg-white p-5 shadow-[0_30px_60px_-40px_rgba(0,20,8,0.4)] sm:p-6">
+      <div className="rounded-[24px] border border-ink/10 bg-white p-5 shadow-[0_30px_60px_-40px_color-mix(in_srgb,var(--brand-ink)_40%,transparent)] sm:p-6">
         <p className="text-sm text-ink/55">Price</p>
         <p className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Custom quote</p>
         <p className="mt-1 text-sm text-ink/60">

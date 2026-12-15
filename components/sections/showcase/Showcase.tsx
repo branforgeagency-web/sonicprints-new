@@ -9,6 +9,7 @@ import {
   type ShowcaseMode,
   type ShowcaseTelemetry,
 } from "@/components/three";
+import { MOCKUP_COLORS, THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Category metadata (matches the 3D prototype)                       */
@@ -106,66 +107,67 @@ function CategoryIcon({ id }: { id: ShowcaseCategoryId }) {
 
 /** Mini studio preview artwork for the bottom thumbnail carousel. */
 function ThumbnailPreview({ id }: { id: ShowcaseCategoryId }) {
+  const tileBg = THEME_COLORS.studioTile;
   switch (id) {
     case "calendar":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <path d="M18 35 24 12h16l6 23H18Z" fill="#2b2f36" />
-          <rect x="21" y="12" width="22" height="20" rx="2" fill="#faf8f5" />
-          <rect x="21" y="12" width="22" height="5" rx="1.5" fill="#b83b2e" />
-          <circle cx="32" cy="24" r="2.2" fill="#b83b2e" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <path d="M18 35 24 12h16l6 23H18Z" fill={MOCKUP_COLORS.steelDark} />
+          <rect x="21" y="12" width="22" height="20" rx="2" fill={MOCKUP_COLORS.paper} />
+          <rect x="21" y="12" width="22" height="5" rx="1.5" fill={MOCKUP_COLORS.red} />
+          <circle cx="32" cy="24" r="2.2" fill={MOCKUP_COLORS.red} />
         </svg>
       );
     case "drinkware":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <rect x="17" y="18" width="14" height="16" rx="2" fill="#faf9f6" />
-          <path d="M17 22h-4v8h4" stroke="#faf9f6" strokeWidth="2.5" fill="none" />
-          <circle cx="24" cy="26" r="3.5" fill="#d06845" />
-          <rect x="35" y="10" width="11" height="24" rx="3" fill="#cfd6dc" />
-          <rect x="38" y="6" width="5" height="4" rx="1" fill="#1c1f23" />
-          <rect x="35" y="18" width="11" height="4" fill="#365f7d" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <rect x="17" y="18" width="14" height="16" rx="2" fill={MOCKUP_COLORS.paper} />
+          <path d="M17 22h-4v8h4" stroke={MOCKUP_COLORS.paper} strokeWidth="2.5" fill="none" />
+          <circle cx="24" cy="26" r="3.5" fill={MOCKUP_COLORS.terracotta} />
+          <rect x="35" y="10" width="11" height="24" rx="3" fill={MOCKUP_COLORS.aluminium} />
+          <rect x="38" y="6" width="5" height="4" rx="1" fill={MOCKUP_COLORS.ink} />
+          <rect x="35" y="18" width="11" height="4" fill={MOCKUP_COLORS.blue} />
         </svg>
       );
     case "packaging":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <path d="M16 20 32 14l16 6v14l-16 6-16-6V20Z" fill="#b58958" />
-          <path d="M16 20 28 8l18 6-14 6-16 0Z" fill="#cfa472" />
-          <rect x="34" y="24" width="10" height="5" rx="1" fill="#1c1e21" opacity="0.65" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <path d="M16 20 32 14l16 6v14l-16 6-16-6V20Z" fill={MOCKUP_COLORS.kraftPlain} />
+          <path d="M16 20 28 8l18 6-14 6-16 0Z" fill={MOCKUP_COLORS.kraftLight} />
+          <rect x="34" y="24" width="10" height="5" rx="1" fill={MOCKUP_COLORS.ink} opacity="0.65" />
         </svg>
       );
     case "stationery":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <rect x="14" y="14" width="14" height="20" rx="2" fill="#4f667a" transform="rotate(-10 21 24)" />
-          <rect x="25" y="9" width="17" height="25" rx="2.5" fill="#8a512d" />
-          <rect x="37" y="9" width="2" height="25" fill="#261d18" />
-          <rect x="46" y="11" width="2.5" height="22" rx="1" fill="#d8dde2" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <rect x="14" y="14" width="14" height="20" rx="2" fill={MOCKUP_COLORS.folderBlue} transform="rotate(-10 21 24)" />
+          <rect x="25" y="9" width="17" height="25" rx="2.5" fill={MOCKUP_COLORS.leather} />
+          <rect x="37" y="9" width="2" height="25" fill={MOCKUP_COLORS.leatherShadow} />
+          <rect x="46" y="11" width="2.5" height="22" rx="1" fill={MOCKUP_COLORS.chrome} />
         </svg>
       );
     case "promo":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <path d="M24 14c0-5 16-5 16 0" stroke="#e6dcc8" strokeWidth="2.2" fill="none" />
-          <rect x="20" y="14" width="24" height="22" rx="2" fill="#ebe2d0" />
-          <circle cx="32" cy="25" r="4.5" fill="#355c7d" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <path d="M24 14c0-5 16-5 16 0" stroke={MOCKUP_COLORS.canvasDeep} strokeWidth="2.2" fill="none" />
+          <rect x="20" y="14" width="24" height="22" rx="2" fill={MOCKUP_COLORS.canvas} />
+          <circle cx="32" cy="25" r="4.5" fill={MOCKUP_COLORS.blue} />
         </svg>
       );
     case "stickers":
       return (
         <svg viewBox="0 0 64 44" className="h-full w-full" aria-hidden="true">
-          <rect width="64" height="44" rx="4" fill="#07190e" />
-          <circle cx="36" cy="21" r="10" fill="#f4f2ec" />
-          <circle cx="36" cy="21" r="4.5" fill="#b99265" />
-          <path d="M36 31c-10 3-18 0-24-4" stroke="#f4f2ec" strokeWidth="4" fill="none" strokeLinecap="round" />
-          <circle cx="20" cy="28" r="3" fill="#3b82b6" />
-          <circle cx="29" cy="30" r="2.6" fill="#e05a47" />
+          <rect width="64" height="44" rx="4" fill={tileBg} />
+          <circle cx="36" cy="21" r="10" fill={MOCKUP_COLORS.paperSoft} />
+          <circle cx="36" cy="21" r="4.5" fill={MOCKUP_COLORS.tapeCore} />
+          <path d="M36 31c-10 3-18 0-24-4" stroke={MOCKUP_COLORS.paperSoft} strokeWidth="4" fill="none" strokeLinecap="round" />
+          <circle cx="20" cy="28" r="3" fill={MOCKUP_COLORS.skyBlue} />
+          <circle cx="29" cy="30" r="2.6" fill={MOCKUP_COLORS.coral} />
         </svg>
       );
   }
@@ -205,12 +207,12 @@ export default function Showcase() {
     <section
       id="showcase"
       aria-label="Interactive 3D Brand Showcase"
-      className="relative overflow-hidden border-y border-white/10 bg-[#031109] text-cream"
+      className="relative overflow-hidden border-y border-white/10 bg-[var(--studio-bg)] text-cream"
     >
       {/* Subtle ambient studio vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(22,74,42,0.42),rgba(3,17,9,0.92)_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,color-mix(in_srgb,var(--studio-haze)_42%,transparent),color-mix(in_srgb,var(--studio-bg)_92%,transparent)_70%)]"
       />
 
       {/* Main Studio Stage Viewport */}
@@ -243,11 +245,11 @@ export default function Showcase() {
                 aria-pressed={selected}
                 className={`flex shrink-0 items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left font-mono text-[11px] tracking-[0.12em] uppercase backdrop-blur-md transition-all duration-300 ${
                   selected
-                    ? "border-[#e7a668]/75 bg-[#e7a668]/[0.12] text-cream shadow-[0_0_24px_-6px_rgba(189,85,1,0.55)]"
-                    : "border-cream/15 bg-[#06180e]/65 text-cream/70 hover:border-cream/35 hover:bg-white/[0.06] hover:text-cream"
+                    ? "border-[var(--studio-glow)]/75 bg-[var(--studio-glow)]/[0.12] text-cream shadow-[0_0_24px_-6px_color-mix(in_srgb,var(--brand-accent)_55%,transparent)]"
+                    : "border-cream/15 bg-[var(--studio-surface)]/65 text-cream/70 hover:border-cream/35 hover:bg-white/[0.06] hover:text-cream"
                 }`}
               >
-                <span className={selected ? "text-[#e7a668]" : "text-cream/60"}>
+                <span className={selected ? "text-[var(--studio-glow)]" : "text-cream/60"}>
                   <CategoryIcon id={id} />
                 </span>
                 <span className="whitespace-nowrap">{meta.label}</span>
@@ -259,7 +261,7 @@ export default function Showcase() {
         {/* Bottom HUD Bar: Interactive Modes | Scrubber + Thumbnails */}
         <div className="relative z-20 mt-4 flex flex-col items-center gap-4 px-4 pb-5 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-5 lg:mt-0 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end lg:px-6 lg:pb-0">
           {/* Bottom-Left: Interactive Modes */}
-          <div className="pointer-events-auto w-full justify-self-start rounded-xl border border-cream/15 bg-[#06180e]/75 px-3.5 py-2.5 backdrop-blur-md lg:w-auto">
+          <div className="pointer-events-auto w-full justify-self-start rounded-xl border border-cream/15 bg-[var(--studio-surface)]/75 px-3.5 py-2.5 backdrop-blur-md lg:w-auto">
             <p className="font-mono text-[10px] tracking-[0.14em] text-cream/55 uppercase">
               INTERACTIVE MODES:
             </p>
@@ -272,7 +274,7 @@ export default function Showcase() {
                     onClick={() => setMode(m.id)}
                     className={`rounded px-1.5 py-0.5 transition-colors ${
                       mode === m.id
-                        ? "bg-accent/25 font-semibold text-[#e7a668]"
+                        ? "bg-accent/25 font-semibold text-[var(--studio-glow)]"
                         : "text-cream/75 hover:text-cream"
                     }`}
                   >
@@ -291,7 +293,7 @@ export default function Showcase() {
                     onClick={() => setMaterialFinish(f.id)}
                     className={`rounded border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-colors ${
                       materialFinish === f.id
-                        ? "border-[#e7a668] bg-accent/25 text-cream"
+                        ? "border-[var(--studio-glow)] bg-accent/25 text-cream"
                         : "border-cream/15 bg-white/[0.03] text-cream/65 hover:text-cream"
                     }`}
                   >
@@ -313,7 +315,7 @@ export default function Showcase() {
                 defaultValue={0}
                 aria-label="Rotate 3D showcase"
                 onChange={(e) => handleScrub(Number(e.target.value))}
-                className="h-[2px] w-full cursor-pointer appearance-none rounded-full bg-cream/25 accent-[#e7a668]"
+                className="h-[2px] w-full cursor-pointer appearance-none rounded-full bg-cream/25 accent-[var(--studio-glow)]"
               />
               <span className="font-mono text-[10px] tracking-[0.2em] text-cream/55 uppercase">
                 DRAG TO ROTATE • SCROLL TO EXPLORE
@@ -325,7 +327,7 @@ export default function Showcase() {
                 type="button"
                 onClick={() => stepCategory(-1)}
                 aria-label="Previous category"
-                className="grid h-10 w-8 place-items-center rounded-lg border border-cream/15 bg-[#06180e]/75 text-cream/75 backdrop-blur-md transition-colors hover:border-cream/40 hover:text-cream"
+                className="grid h-10 w-8 place-items-center rounded-lg border border-cream/15 bg-[var(--studio-surface)]/75 text-cream/75 backdrop-blur-md transition-colors hover:border-cream/40 hover:text-cream"
               >
                 ‹
               </button>
@@ -341,7 +343,7 @@ export default function Showcase() {
                       aria-label={`Focus ${CATEGORY_META[id].label}`}
                       className={`h-12 w-16 overflow-hidden rounded-lg border transition-all duration-300 sm:h-13 sm:w-20 ${
                         selected
-                          ? "scale-105 border-[#e7a668] ring-1 ring-[#e7a668]/40"
+                          ? "scale-105 border-[var(--studio-glow)] ring-1 ring-[var(--studio-glow)]/40"
                           : "border-cream/15 opacity-70 hover:border-cream/40 hover:opacity-100"
                       }`}
                     >
@@ -355,7 +357,7 @@ export default function Showcase() {
                 type="button"
                 onClick={() => stepCategory(1)}
                 aria-label="Next category"
-                className="grid h-10 w-8 place-items-center rounded-lg border border-cream/15 bg-[#06180e]/75 text-cream/75 backdrop-blur-md transition-colors hover:border-cream/40 hover:text-cream"
+                className="grid h-10 w-8 place-items-center rounded-lg border border-cream/15 bg-[var(--studio-surface)]/75 text-cream/75 backdrop-blur-md transition-colors hover:border-cream/40 hover:text-cream"
               >
                 ›
               </button>

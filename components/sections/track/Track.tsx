@@ -147,7 +147,7 @@ export default function Track() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Order ID, e.g. SP-7K3QX9"
-            className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-5 py-3 font-mono uppercase outline-none placeholder:font-sans placeholder:normal-case focus:border-ink focus:shadow-[0_0_0_4px_rgba(189,85,1,0.15)]"
+            className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-5 py-3 font-mono uppercase outline-none placeholder:font-sans placeholder:normal-case focus:border-ink focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-accent)_15%,transparent)]"
           />
           <button type="submit" className="rounded-full bg-ink px-6 py-3 font-semibold text-cream hover:bg-accent">Track</button>
         </form>
@@ -180,7 +180,7 @@ export default function Track() {
               <li key={o.id}>
                 <Link
                   href={`/track?id=${o.id}`}
-                  className={`flex items-center justify-between gap-4 rounded-[20px] bg-white px-5 py-4 ring-1 transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-30px_rgba(0,20,8,0.5)] ${
+                  className={`flex items-center justify-between gap-4 rounded-[20px] bg-white px-5 py-4 ring-1 transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-30px_color-mix(in_srgb,var(--brand-ink)_50%,transparent)] ${
                     o.id === id ? "ring-accent" : "ring-ink/[0.07]"
                   }`}
                 >

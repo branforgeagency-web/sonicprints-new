@@ -8,7 +8,7 @@ import { STATUS_TONE } from "./OrdersView";
 function Field({ icon, label, children, className = "" }: { icon: IconName; label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`flex min-w-0 items-start gap-2.5 ${className}`}>
-      <span className="mt-0.5 shrink-0 text-[#bd5501]">
+      <span className="mt-0.5 shrink-0 text-accent">
         <Icon name={icon} className="h-4 w-4" />
       </span>
       <div className="min-w-0">
@@ -48,7 +48,7 @@ export default function CustomerDetails({ customer: c }: { customer: Customer })
       <div className="flex items-center gap-3">
         <span
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl font-black ${
-            c.type === "B2B" ? "bg-[#001408] text-[#f7f4ee] ring-1 ring-[#bd5501]/50" : "bg-[#bd5501] text-white"
+            c.type === "B2B" ? "bg-ink text-cream ring-1 ring-accent/50" : "bg-accent text-white"
           }`}
         >
           {c.name[0]}
@@ -56,7 +56,7 @@ export default function CustomerDetails({ customer: c }: { customer: Customer })
         <div className="min-w-0 flex-1">
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${
-              c.type === "B2B" ? "bg-[#0f6b3e]/15 text-[#2f9a62]" : "bg-[#d9731a]/15 text-[#d9731a]"
+              c.type === "B2B" ? "bg-[var(--d-success)]/15 text-[var(--d-success-bright)]" : "bg-[var(--d-warm)]/15 text-[var(--d-warm)]"
             }`}
           >
             {c.type === "B2B" ? "Business" : "Individual"}
@@ -75,7 +75,7 @@ export default function CustomerDetails({ customer: c }: { customer: Customer })
               rel="noreferrer"
               title={a.label}
               aria-label={a.label}
-              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--d-border)] text-[var(--d-text)] transition-colors hover:border-[#bd5501] hover:bg-[#bd5501] hover:text-white"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--d-border)] text-[var(--d-text)] transition-colors hover:border-accent hover:bg-accent hover:text-white"
             >
               <Icon name={a.icon} className="h-[18px] w-[18px]" />
             </a>
@@ -140,7 +140,7 @@ export default function CustomerDetails({ customer: c }: { customer: Customer })
           <ul className="divide-y divide-[var(--d-border)] rounded-xl border border-[var(--d-border)]">
             {orders.map((o) => (
               <li key={o.id} className="flex items-center gap-3 px-3 py-2">
-                <span className="w-[72px] shrink-0 font-mono text-[11px] text-[#bd5501]">{o.id}</span>
+                <span className="w-[72px] shrink-0 font-mono text-[11px] text-accent">{o.id}</span>
                 <span className="min-w-0 flex-1 truncate text-sm text-[var(--d-text)]">
                   {o.product}
                   <span className="text-[var(--d-muted)]"> · {o.qty} pcs</span>

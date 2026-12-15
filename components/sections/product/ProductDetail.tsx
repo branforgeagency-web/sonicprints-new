@@ -147,7 +147,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               <Reveal as="li" key={r.slug} delay={i * 90}>
                 <Link
                   href={`/products/${r.slug}`}
-                  className="group flex h-full flex-col justify-between gap-8 rounded-[24px] bg-cream p-6 ring-1 ring-ink/5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-36px_rgba(0,20,8,0.4)]"
+                  className="group flex h-full flex-col justify-between gap-8 rounded-[24px] bg-cream p-6 ring-1 ring-ink/5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-36px_color-mix(in_srgb,var(--brand-ink)_40%,transparent)]"
                 >
                   <div>
                     <span className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">{r.category.name}</span>

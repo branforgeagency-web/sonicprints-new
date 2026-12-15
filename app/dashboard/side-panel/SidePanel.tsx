@@ -119,7 +119,7 @@ export default function SidePanel({
         aria-hidden={!open}
         inert={!open}
         style={{ "--panel-w": `${width}px` } as React.CSSProperties}
-        className={`fixed top-0 right-0 bottom-0 z-50 flex w-full flex-col border-l border-[var(--d-border)] bg-[var(--d-surface)] shadow-[-30px_0_60px_-30px_rgba(0,0,0,0.5)] ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-[480px] xl:top-20 xl:w-[var(--panel-w)] xl:max-w-none ${
+        className={`fixed top-0 right-0 bottom-0 z-50 flex w-full flex-col border-l border-[var(--d-border)] bg-[var(--d-surface)] shadow-[-30px_0_60px_-30px_color-mix(in_srgb,var(--brand-black)_50%,transparent)] ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-[480px] xl:top-20 xl:w-[var(--panel-w)] xl:max-w-none ${
           dragging ? "transition-none" : "transition-transform duration-500"
         } ${open ? "translate-x-0" : "translate-x-full"}`}
       >
@@ -143,12 +143,12 @@ export default function SidePanel({
         >
           <span
             className={`h-full w-0.5 transition-colors ${
-              dragging ? "bg-[#bd5501]" : "bg-transparent group-hover:bg-[#bd5501]/60 group-focus-visible:bg-[#bd5501]"
+              dragging ? "bg-accent" : "bg-transparent group-hover:bg-accent/60 group-focus-visible:bg-accent"
             }`}
           />
           <span
             className={`absolute grid h-10 w-4 place-items-center rounded-full border border-[var(--d-border)] bg-[var(--d-card)] shadow transition-colors ${
-              dragging ? "border-[#bd5501]" : "group-hover:border-[#bd5501]/60"
+              dragging ? "border-accent" : "group-hover:border-accent/60"
             }`}
           >
             <span className="flex gap-[3px]">
@@ -160,7 +160,7 @@ export default function SidePanel({
 
         <header className="flex items-start justify-between gap-4 border-b border-[var(--d-border)] px-6 py-5">
           <div className="min-w-0">
-            {eyebrow && <p className="text-[11px] font-semibold tracking-[0.2em] text-[#bd5501] uppercase">{eyebrow}</p>}
+            {eyebrow && <p className="text-[11px] font-semibold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>}
             <h2 className="mt-1 truncate text-xl font-extrabold tracking-[-0.02em] text-[var(--d-text)]">{title}</h2>
           </div>
           <button

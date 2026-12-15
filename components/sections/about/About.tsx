@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, type SyntheticEvent } from "react";
 import { InkImage } from "@/components/three";
+import { PRESS_COLOR_CHIPS, THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -20,7 +21,7 @@ const BODY =
   "At SonicPrints, we print on whatever you bring us — from business cards and tote bags to caps, standees and exhibition displays — and bundle it all into ready-made kits for every stage of your brand.";
 const INDEX = "SonicPrints / 12 Kits";
 /** Colour-bar chips on the sheet's top edge — same as the press sheets in the hero. */
-const PRESS_CHIPS = ["#001408", "#1d3a2a", "#4d6b5a", "#bd5501", "#d9894a", "#e8c9a6"];
+const PRESS_CHIPS = PRESS_COLOR_CHIPS;
 
 const IMAGES = {
   main: {
@@ -55,7 +56,7 @@ const CSS = `
   margin: 0;
   padding: 0;
   border: 0;
-  background: #f7f7f5;
+  background: ${THEME_COLORS.paper};
   color: var(--brand-ink);
   font-family: var(--font-sans);
 }
@@ -66,7 +67,7 @@ const CSS = `
   z-index: 10;
   margin-top: -100svh;
   border-radius: var(--sheet-r) var(--sheet-r) 0 0;
-  box-shadow: 0 -30px 80px -10px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.6) inset;
+  box-shadow: 0 -30px 80px -10px color-mix(in srgb, var(--brand-black) 55%, transparent), 0 -1px 0 color-mix(in srgb, var(--brand-white) 60%, transparent) inset;
 }
 .nf-press {
   position: absolute;
@@ -74,14 +75,14 @@ const CSS = `
   z-index: 6;
   height: 46px;
   pointer-events: none;
-  color: rgba(0, 20, 8, 0.45);
+  color: color-mix(in srgb, var(--brand-ink) 45%, transparent);
 }
 .nf-press-crop {
   position: absolute;
   top: 16px;
   width: 22px;
   height: 22px;
-  border-color: rgba(0, 20, 8, 0.4);
+  border-color: color-mix(in srgb, var(--brand-ink) 40%, transparent);
   border-style: solid;
   border-width: 0;
 }
@@ -230,7 +231,7 @@ const CSS = `
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.13), transparent 38%, rgba(0, 0, 0, 0.04));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--brand-white) 13%, transparent), transparent 38%, color-mix(in srgb, var(--brand-black) 4%, transparent));
   mix-blend-mode: soft-light;
 }
 
@@ -244,7 +245,7 @@ const CSS = `
   height: 51.4%;
   min-height: 205px;
   z-index: 2;
-  background: #e5e3de;
+  background: ${THEME_COLORS.paperCard};
   border-radius: var(--r-main);
   clip-path: inset(0 100% 0 0 round var(--r-main));
 }
@@ -276,7 +277,7 @@ const CSS = `
   position: relative;
   width: 100%;
   height: clamp(104px, 23.4vh, 205px);
-  background: #ddd9d0;
+  background: ${THEME_COLORS.paperCardAlt};
   border-radius: var(--r-side);
   clip-path: inset(0 0 0 100% round var(--r-side));
 }
@@ -339,7 +340,7 @@ const CSS = `
   display: flex;
   align-items: center;
   gap: 9px;
-  color: rgba(0, 20, 8, 0.5);
+  color: color-mix(in srgb, var(--brand-ink) 50%, transparent);
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.16em;

@@ -15,7 +15,7 @@ const validPhone = (v: string) => /^(\+?91|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]
 const validEmail = (v: string) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 const inputClass = (invalid?: boolean) =>
-  `w-full rounded-2xl border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink/35 outline-none transition-[border-color,box-shadow] duration-300 focus:border-ink focus:shadow-[0_0_0_4px_rgba(189,85,1,0.15)] ${
+  `w-full rounded-2xl border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink/35 outline-none transition-[border-color,box-shadow] duration-300 focus:border-ink focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-accent)_15%,transparent)] ${
     invalid ? "border-accent" : "border-ink/15"
   }`;
 
@@ -43,7 +43,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={`rounded-2xl border px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-300 ${
-            value === o.value ? "border-accent bg-accent/[0.06] shadow-[0_0_0_3px_rgba(189,85,1,0.12)]" : "border-ink/15 bg-white hover:border-ink/40"
+            value === o.value ? "border-accent bg-accent/[0.06] shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand-accent)_12%,transparent)]" : "border-ink/15 bg-white hover:border-ink/40"
           }`}
         >
           <span className="block font-semibold text-ink">{o.label}</span>
@@ -186,7 +186,7 @@ export default function Checkout() {
 
       {/* summary */}
       <aside className="lg:sticky lg:top-28 lg:self-start">
-        <div className="rounded-[28px] bg-white p-5 shadow-[0_40px_80px_-50px_rgba(0,20,8,0.45)] ring-1 ring-ink/[0.06] sm:p-6">
+        <div className="rounded-[28px] bg-white p-5 shadow-[0_40px_80px_-50px_color-mix(in_srgb,var(--brand-ink)_45%,transparent)] ring-1 ring-ink/[0.06] sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-extrabold tracking-[-0.03em]">Order summary</h2>
             <button type="button" onClick={cart.open} className="text-sm font-medium text-accent underline-offset-4 hover:underline">Edit cart</button>
@@ -197,7 +197,7 @@ export default function Checkout() {
               if (!p) return null;
               return (
                 <li key={item.key} className="flex items-center gap-3 py-3">
-                  <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#f1f1f1]">
+                  <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-muted)]">
                     <ProductMedia image={p.image} alt={p.alt} name={p.name} sizes="56px" compact />
                   </span>
                   <span className="min-w-0 flex-1">

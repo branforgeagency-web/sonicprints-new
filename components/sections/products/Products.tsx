@@ -85,13 +85,13 @@ export default function Products() {
           <ul ref={trackRef} className="flex w-max gap-4 will-change-transform sm:gap-6">
             {FEATURED.map((p, i) => (
               <li key={p.slug} className={`${CARD_W} shrink-0`}>
-                <div className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white p-3 ring-1 ring-ink/[0.06] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(0,20,8,0.35)] sm:p-4">
+                <div className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white p-3 ring-1 ring-ink/[0.06] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_color-mix(in_srgb,var(--brand-ink)_35%,transparent)] sm:p-4">
                   <Link
                     href={`/products/${p.slug}`}
                     className="flex flex-1 flex-col rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                   >
                     {/* product photo */}
-                    <div className="relative aspect-square overflow-hidden rounded-[20px] bg-[#f1f1f1]">
+                    <div className="relative aspect-square overflow-hidden rounded-[20px] bg-[var(--surface-muted)]">
                       {p.image ? (
                         <span
                           ref={(el) => {

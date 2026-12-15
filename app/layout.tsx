@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { CartDrawer, FloatingCart } from "@/components/cart";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/nav";
+import { THEME_CSS_VARS } from "@/theme";
 import "./globals.css";
 
 const roboto = localFont({
@@ -27,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={roboto.variable}>
+    <html lang="en" className={roboto.variable} style={THEME_CSS_VARS as CSSProperties}>
       <body>
         <Navbar />
         {children}

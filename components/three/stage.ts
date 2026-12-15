@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BRAND, THEME_HEX } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Shared Three.js stage: renderer, camera, sizing, pointer, loop      */
@@ -44,7 +45,7 @@ export function mountStage(
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: clearColor === undefined });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  if (clearColor === undefined) renderer.setClearColor(0x000000, 0);
+  if (clearColor === undefined) renderer.setClearColor(THEME_HEX.black, 0);
   else renderer.setClearColor(clearColor, 1);
   const canvas = renderer.domElement;
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -135,8 +136,4 @@ export function disposeTree(root: THREE.Object3D) {
 }
 
 /** Brand palette as numbers for Three.js. */
-export const BRAND = {
-  ink: 0x001408,
-  accent: 0xbd5501,
-  cream: 0xf7f4ee,
-} as const;
+export { BRAND };

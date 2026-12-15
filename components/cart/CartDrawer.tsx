@@ -54,7 +54,7 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Quote cart"
-        className={`absolute top-0 right-0 flex h-full w-full max-w-[440px] flex-col bg-cream text-ink shadow-[-30px_0_80px_-30px_rgba(0,20,8,0.5)] transition-transform duration-500 ${EASE} ${
+        className={`absolute top-0 right-0 flex h-full w-full max-w-[440px] flex-col bg-cream text-ink shadow-[-30px_0_80px_-30px_color-mix(in_srgb,var(--brand-ink)_50%,transparent)] transition-transform duration-500 ${EASE} ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -93,7 +93,7 @@ export default function CartDrawer() {
                 if (!p) return null;
                 return (
                   <li key={item.key} className="flex gap-4 rounded-[20px] bg-white p-3 ring-1 ring-ink/[0.06]">
-                    <Link href={`/products/${p.slug}`} onClick={cart.close} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#f1f1f1]">
+                    <Link href={`/products/${p.slug}`} onClick={cart.close} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
                       <ProductMedia image={p.image} alt={p.alt} name={p.name} sizes="80px" compact />
                     </Link>
                     <div className="min-w-0 flex-1">

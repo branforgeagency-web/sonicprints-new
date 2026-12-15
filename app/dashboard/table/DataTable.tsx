@@ -137,7 +137,7 @@ function Pagination({ page, pages, total, start, shown, size, pageSizes, onPage,
           <select
             value={size}
             onChange={(e) => onSize(Number(e.target.value))}
-            className="h-9 cursor-pointer rounded-lg border border-[var(--d-border)] bg-[var(--d-card)] px-2 text-[var(--d-text)] outline-none focus:border-[#bd5501]"
+            className="h-9 cursor-pointer rounded-lg border border-[var(--d-border)] bg-[var(--d-card)] px-2 text-[var(--d-text)] outline-none focus:border-accent"
           >
             {pageSizes.map((s) => (
               <option key={s} value={s}>
@@ -164,7 +164,7 @@ function Pagination({ page, pages, total, start, shown, size, pageSizes, onPage,
               onClick={() => onPage(p)}
               aria-current={p === page ? "page" : undefined}
               className={`h-9 min-w-9 cursor-pointer rounded-lg px-2 font-semibold tabular-nums transition-colors ${
-                p === page ? "bg-[#bd5501] text-white" : "text-[var(--d-muted)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
+                p === page ? "bg-accent text-white" : "text-[var(--d-muted)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
               }`}
             >
               {p}

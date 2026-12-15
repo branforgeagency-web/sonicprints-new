@@ -84,7 +84,7 @@ export default function Faq() {
       {/* Hero */}
       <section className="relative flex min-h-[86svh] items-end overflow-hidden bg-ink text-cream">
         <GlyphMorphScene />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,20,8,0.95)_8%,rgba(0,20,8,0.2)_50%,transparent)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-ink)_95%,transparent)_8%,color-mix(in_srgb,var(--brand-ink)_20%,transparent)_50%,transparent)]" />
         <div className="relative w-full site-gutter pt-32 pb-[clamp(40px,7vh,88px)]">
           <div className="mx-auto">
             <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-accent uppercase">
@@ -109,7 +109,7 @@ export default function Faq() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search — try “GST”, “proof” or “delivery”"
-                  className="w-full rounded-full border border-cream/20 bg-ink/60 py-4 pr-5 pl-13 text-base text-cream backdrop-blur-md outline-none placeholder:text-cream/40 transition-[border-color,box-shadow] duration-300 focus:border-accent focus:shadow-[0_0_0_5px_rgba(189,85,1,0.2)]"
+                  className="w-full rounded-full border border-cream/20 bg-ink/60 py-4 pr-5 pl-13 text-base text-cream backdrop-blur-md outline-none placeholder:text-cream/40 transition-[border-color,box-shadow] duration-300 focus:border-accent focus:shadow-[0_0_0_5px_color-mix(in_srgb,var(--brand-accent)_20%,transparent)]"
                 />
               </div>
             </div>

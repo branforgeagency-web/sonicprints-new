@@ -1,21 +1,25 @@
 
 @import "tailwindcss";
 
-/* Brand theme — #001408 for text / dark surfaces, #bd5501 as the accent. */
-:root {
-  --brand-ink: #001408;
-  --brand-accent: #bd5501;
-  --brand-cream: #f7f4ee;
-  --background: #ffffff;
-  --foreground: var(--brand-ink);
-}
+/*
+ * Colours: NONE are defined here. Every value comes from theme/colors.ts
+ * (THEME_CSS_VARS), set as an inline style on <html> in app/layout.tsx:
+ * --brand-ink / --brand-accent / --brand-cream / --brand-white / --brand-black,
+ * --background / --foreground, --surface-muted, --studio-*, --d-*.
+ * For transparency use Tailwind modifiers (text-ink/55) or
+ * color-mix(in srgb, var(--brand-ink) 55%, transparent) — never rgba()/hex.
+ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--brand-ink);
+  --color-secondary: var(--brand-accent);
   --color-ink: var(--brand-ink);
   --color-accent: var(--brand-accent);
   --color-cream: var(--brand-cream);
+  --color-white: var(--brand-white);
+  --color-black: var(--brand-black);
 
   /* Roboto (app/public/fonts/Roboto) is the only typeface across the site. */
   --font-sans: var(--font-roboto), Arial, Helvetica, sans-serif;
@@ -219,7 +223,7 @@ body {
 }
 .hero-loader-ghost {
   color: transparent;
-  -webkit-text-stroke: 1px rgb(247 244 238 / 0.18);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--brand-cream) 18%, transparent);
 }
 .hero-loader-fill {
   position: absolute;

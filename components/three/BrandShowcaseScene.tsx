@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { MOCKUP_COLORS, MOCKUP_HEX, THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { FONT, labelTexture } from "./textures";
 
@@ -82,7 +83,7 @@ function drawSonicPrintsMark(
   y: number,
   size: number,
   textColor: string,
-  sparkleColor = "#8a94a0",
+  sparkleColor: string = MOCKUP_COLORS.sparkle,
   align: CanvasTextAlign = "center",
 ) {
   ctx.save();
@@ -104,7 +105,7 @@ function makeSubtleGrain(baseHex: string, specks = 600, alpha = 0.05) {
     for (let i = 0; i < specks; i++) {
       const x = ((i * 7919) % 1000) / 1000 * w;
       const y = ((i * 6271) % 1000) / 1000 * h;
-      ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(20,22,25,${alpha * 1.3})`;
+      ctx.fillStyle = i % 2 === 0 ? withAlpha(THEME_COLORS.white, alpha) : withAlpha(MOCKUP_COLORS.grainDark, alpha * 1.3);
       ctx.fillRect(x, y, 2, 2);
     }
   };
@@ -194,7 +195,7 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
 
   const standMat = registerLab(
     new THREE.MeshPhysicalMaterial({
-      color: 0x2b2f36,
+      color: MOCKUP_HEX.steelDark,
       roughness: 0.72,
       metalness: 0.04,
     }),
@@ -205,14 +206,14 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
 
   // Calendar front monthly page
   const pageTex = tex(640, 560, (ctx, w, h) => {
-    makeSubtleGrain("#faf8f5", 650, 0.015)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.paper, 650, 0.015)(ctx, w, h);
 
     // Classic calendar crimson-red header
-    ctx.fillStyle = "#b83b2e";
+    ctx.fillStyle = MOCKUP_COLORS.red;
     ctx.fillRect(0, 0, w, h * 0.22);
 
     // Punch holes along top binding
-    ctx.fillStyle = "#262a30";
+    ctx.fillStyle = MOCKUP_COLORS.graphite;
     for (let i = 0; i < 9; i++) {
       const hx = w * (0.12 + i * 0.095);
       ctx.beginPath();
@@ -220,8 +221,8 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
       ctx.fill();
     }
 
-    drawSonicPrintsMark(ctx, w * 0.1, h * 0.145, 28, "#faf8f5", "#f2d0a4", "left");
-    ctx.fillStyle = "rgba(250,248,245,0.92)";
+    drawSonicPrintsMark(ctx, w * 0.1, h * 0.145, 28, MOCKUP_COLORS.paper, MOCKUP_COLORS.sparkleWarm, "left");
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.paper, 0.92);
     ctx.font = `700 22px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillText("DEC · 2026", w * 0.9, h * 0.145);
@@ -231,7 +232,7 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
     ctx.font = `700 16px ${FONT}`;
     ctx.textAlign = "center";
     for (let c = 0; c < 7; c++) {
-      ctx.fillStyle = c === 0 ? "#b83b2e" : "rgba(31,36,41,0.55)";
+      ctx.fillStyle = c === 0 ? MOCKUP_COLORS.red : withAlpha(MOCKUP_COLORS.ink, 0.55);
       ctx.fillText(days[c], w * (0.14 + c * 0.12), h * 0.31);
     }
 
@@ -245,13 +246,13 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
         const dx = w * (0.14 + c * 0.12);
         const dy = h * (0.41 + r * 0.105);
         if (day === 14) {
-          ctx.fillStyle = "#b83b2e";
+          ctx.fillStyle = MOCKUP_COLORS.red;
           ctx.beginPath();
           ctx.arc(dx, dy - 1, 17, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#faf8f5";
+          ctx.fillStyle = MOCKUP_COLORS.paper;
         } else {
-          ctx.fillStyle = c === 0 ? "#b83b2e" : "#1f2429";
+          ctx.fillStyle = c === 0 ? MOCKUP_COLORS.red : MOCKUP_COLORS.ink;
         }
         ctx.fillText(String(day), dx, dy);
         day++;
@@ -259,7 +260,7 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
     }
 
     // Subtle paper corner mark
-    ctx.fillStyle = "rgba(43,47,54,0.06)";
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.steelDark, 0.06);
     ctx.beginPath();
     ctx.arc(w * 0.88, h * 0.92, 46, 0, Math.PI * 2);
     ctx.fill();
@@ -272,7 +273,7 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
       metalness: 0.0,
     }),
   );
-  const backingPageMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.72 });
+  const backingPageMat = new THREE.MeshStandardMaterial({ color: THEME_HEX.creamMuted, roughness: 0.72 });
 
   const pageStack = new THREE.Group();
   const frontPage = new THREE.Mesh(new THREE.BoxGeometry(1.44, 1.24, 0.02), pageMat);
@@ -310,7 +311,7 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
   });
 
   // Metallic silver twin-wire spiral binding rings along top ridge
-  const wireMat = new THREE.MeshStandardMaterial({ color: 0xd6dce2, metalness: 0.88, roughness: 0.2 });
+  const wireMat = new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.chrome, metalness: 0.88, roughness: 0.2 });
   const wireGroup = new THREE.Group();
   for (let i = 0; i < 9; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.012, 8, 20), wireMat);
@@ -333,20 +334,20 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
 
   /* 2. Companion Printed Cork & Sandstone Coasters (Left-Front) */
   const coasterTex = tex(256, 256, (ctx, w, h) => {
-    makeSubtleGrain("#f3ede2", 400, 0.02)(ctx, w, h);
-    ctx.strokeStyle = "#3c5468";
+    makeSubtleGrain(MOCKUP_COLORS.paperWarm, 400, 0.02)(ctx, w, h);
+    ctx.strokeStyle = MOCKUP_COLORS.slateBlue;
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, w * 0.36, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#c86d44";
+    ctx.fillStyle = MOCKUP_COLORS.clay;
     ctx.beginPath();
     ctx.arc(w * 0.5, h * 0.34, 10, 0, Math.PI * 2);
     ctx.fill();
-    drawSonicPrintsMark(ctx, w / 2, h * 0.54, 24, "#24282e", "#c86d44");
+    drawSonicPrintsMark(ctx, w / 2, h * 0.54, 24, MOCKUP_COLORS.graphite, MOCKUP_COLORS.clay);
   });
   const coasterTopMat = registerLab(new THREE.MeshPhysicalMaterial({ map: coasterTex, roughness: 0.45 }));
-  const corkMat = new THREE.MeshStandardMaterial({ color: 0xc2935b, roughness: 0.9 });
+  const corkMat = new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.cork, roughness: 0.9 });
 
   const coasters = new THREE.Group();
   for (let i = 0; i < 2; i++) {
@@ -375,15 +376,15 @@ function createCalendarAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
   const cardStand = new THREE.Group();
   const baseBlock = new THREE.Mesh(
     new THREE.BoxGeometry(0.76, 0.14, 0.34),
-    registerLab(new THREE.MeshPhysicalMaterial({ color: 0x8b5e36, roughness: 0.68 })),
+    registerLab(new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.leatherTan, roughness: 0.68 })),
   );
   const deskCardTex = tex(512, 320, (ctx, w, h) => {
-    makeSubtleGrain("#faf8f4", 400, 0.015)(ctx, w, h);
-    ctx.fillStyle = "#262b31";
+    makeSubtleGrain(MOCKUP_COLORS.paper, 400, 0.015)(ctx, w, h);
+    ctx.fillStyle = MOCKUP_COLORS.graphite;
     ctx.fillRect(0, h * 0.84, w, h * 0.16);
-    ctx.fillStyle = "#b5894c";
+    ctx.fillStyle = MOCKUP_COLORS.brass;
     ctx.fillRect(0, h * 0.81, w, h * 0.03);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.42, 38, "#1e2228", "#b5894c");
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.42, 38, MOCKUP_COLORS.ink, MOCKUP_COLORS.brass);
   });
   const deskCardMat = registerLab(new THREE.MeshPhysicalMaterial({ map: deskCardTex, roughness: 0.35, clearcoat: 0.25 }));
   for (let i = 0; i < 2; i++) {
@@ -431,18 +432,18 @@ function createDrinkwareAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
   /* 1. Brushed Stainless Steel Insulated Flask (Hero Right-Center) */
   const flask = new THREE.Group();
   const flaskMap = tex(1024, 880, (ctx, w, h) => {
-    makeSubtleGrain("#cfd6dc", 1200, 0.035)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.aluminium, 1200, 0.035)(ctx, w, h);
     // Clean minimalist steel-blue accent band & wave behind the logo
-    ctx.fillStyle = "#365f7d";
+    ctx.fillStyle = MOCKUP_COLORS.blue;
     ctx.beginPath();
     ctx.moveTo(w * 0.34, h * 0.45);
     ctx.bezierCurveTo(w * 0.42, h * 0.36, w * 0.58, h * 0.36, w * 0.66, h * 0.45);
     ctx.bezierCurveTo(w * 0.58, h * 0.5, w * 0.42, h * 0.5, w * 0.34, h * 0.45);
     ctx.closePath();
     ctx.fill();
-    drawSparkle(ctx, w * 0.5, h * 0.35, 13, "#365f7d");
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.56, 42, "#181d22", "#365f7d");
-    ctx.fillStyle = "rgba(24,29,34,0.68)";
+    drawSparkle(ctx, w * 0.5, h * 0.35, 13, MOCKUP_COLORS.blue);
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.56, 42, MOCKUP_COLORS.ink, MOCKUP_COLORS.blue);
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.ink, 0.68);
     ctx.font = `600 15px ${FONT}`;
     ctx.textAlign = "center";
     ctx.fillText("INSULATED · 750ML", w * 0.5, h * 0.63);
@@ -458,7 +459,7 @@ function createDrinkwareAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
       clearcoatRoughness: 0.3,
     }),
   );
-  const darkMetal = new THREE.MeshPhysicalMaterial({ color: 0x1c1f23, roughness: 0.42, metalness: 0.35 });
+  const darkMetal = new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.ink, roughness: 0.42, metalness: 0.35 });
 
   // Bottle body profile via LatheGeometry (with linear height-based V mapping so logo is crisp and undistorted)
   const bottlePts = [
@@ -485,7 +486,7 @@ function createDrinkwareAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
   flask.add(bottleMesh);
 
   // Steel collar ring
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.08, 36), new THREE.MeshStandardMaterial({ color: 0xdce1e6, metalness: 0.88, roughness: 0.2 }));
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.08, 36), new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.chrome, metalness: 0.88, roughness: 0.2 }));
   collar.position.y = 1.2;
   flask.add(collar);
   explodeParts.push({
@@ -531,15 +532,15 @@ function createDrinkwareAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
   /* 2. Glossy White Ceramic Mug (Hero Left-Center) */
   const mug = new THREE.Group();
   const mugMap = tex(1024, 512, (ctx, w, h) => {
-    makeSubtleGrain("#faf9f6", 500, 0.015)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.paper, 500, 0.015)(ctx, w, h);
     // Clean minimalist horizon stripes & warm terracotta accent
-    ctx.fillStyle = "#d06845";
+    ctx.fillStyle = MOCKUP_COLORS.terracotta;
     ctx.beginPath();
     ctx.arc(w * 0.5, h * 0.38, 44, Math.PI, 0);
     ctx.fill();
-    ctx.fillStyle = "#355c7d";
+    ctx.fillStyle = MOCKUP_COLORS.blue;
     ctx.fillRect(w * 0.34, h * 0.41, w * 0.32, 7);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.58, 46, "#1f2429", "#d06845");
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.58, 46, MOCKUP_COLORS.ink, MOCKUP_COLORS.terracotta);
   });
 
   const mugOuterMat = registerLab(
@@ -551,7 +552,7 @@ function createDrinkwareAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
       clearcoatRoughness: 0.1,
     }),
   );
-  const mugInnerMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f5f0, roughness: 0.18, clearcoat: 0.75 });
+  const mugInnerMat = new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.paperSoft, roughness: 0.18, clearcoat: 0.75 });
 
   const mugOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.57, 1.32, 48, 1, true), mugOuterMat);
   mugOuter.rotation.y = Math.PI;
@@ -616,21 +617,21 @@ function createPackagingAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
   };
 
   const kraftTex = tex(512, 512, (ctx, w, h) => {
-    makeSubtleGrain("#c29768", 1400, 0.045)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.kraft, 1400, 0.045)(ctx, w, h);
     // Crisp matte black flexo shipping stamp & clean frame
-    ctx.strokeStyle = "rgba(28,30,33,0.45)";
+    ctx.strokeStyle = withAlpha(MOCKUP_COLORS.ink, 0.45);
     ctx.lineWidth = 4;
     ctx.strokeRect(w * 0.12, h * 0.18, w * 0.76, h * 0.64);
-    ctx.fillStyle = "rgba(28,30,33,0.12)";
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.ink, 0.12);
     ctx.fillRect(w * 0.16, h * 0.24, w * 0.24, h * 0.06);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.52, 36, "#1c1e21", "#1c1e21");
-    ctx.fillStyle = "rgba(28,30,33,0.58)";
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.52, 36, MOCKUP_COLORS.ink, MOCKUP_COLORS.ink);
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.ink, 0.58);
     ctx.font = `600 13px ${FONT}`;
     ctx.textAlign = "center";
     ctx.fillText("CUSTOM CORRUGATED MAILER", w * 0.5, h * 0.63);
   });
 
-  const kraftPlainTex = tex(256, 256, makeSubtleGrain("#b38858", 900, 0.045));
+  const kraftPlainTex = tex(256, 256, makeSubtleGrain(MOCKUP_COLORS.kraftPlain, 900, 0.045));
   const kraftMat = registerLab(new THREE.MeshPhysicalMaterial({ map: kraftTex, roughness: 0.85, metalness: 0.0 }));
   const kraftInnerMat = registerLab(new THREE.MeshPhysicalMaterial({ map: kraftPlainTex, roughness: 0.9, metalness: 0.0 }));
 
@@ -655,20 +656,20 @@ function createPackagingAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
 
   // Inner tissue wrap + seal sticker
   const tissueGroup = new THREE.Group();
-  const tissueMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f6f2, roughness: 0.88, sheen: 0.4 });
+  const tissueMat = new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.paperSoft, roughness: 0.88, sheen: 0.4 });
   const tissue = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.28, D - 0.14), tissueMat);
   tissue.position.y = -0.14;
   const sealTex = tex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#202327";
+    ctx.fillStyle = MOCKUP_COLORS.ink;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, w * 0.48, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#d4b075";
+    ctx.strokeStyle = MOCKUP_COLORS.gold;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, w * 0.41, 0, Math.PI * 2);
     ctx.stroke();
-    drawSonicPrintsMark(ctx, w / 2, h / 2, 26, "#faf8f4", "#d4b075");
+    drawSonicPrintsMark(ctx, w / 2, h / 2, 26, MOCKUP_COLORS.paper, MOCKUP_COLORS.gold);
   });
   const seal = new THREE.Mesh(
     new THREE.CylinderGeometry(0.24, 0.24, 0.015, 32),
@@ -687,14 +688,14 @@ function createPackagingAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
 
   // Peeling natural paper packing tape strip on front-left corner
   const tapeTex = tex(256, 512, (ctx, w, h) => {
-    makeSubtleGrain("#f2ede3", 300, 0.02)(ctx, w, h);
-    ctx.fillStyle = "rgba(31,35,40,0.12)";
+    makeSubtleGrain(MOCKUP_COLORS.paperWarm, 300, 0.02)(ctx, w, h);
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.ink, 0.12);
     ctx.fillRect(0, 0, w * 0.08, h);
     ctx.fillRect(w * 0.92, 0, w * 0.08, h);
     ctx.save();
     ctx.translate(w * 0.5, h * 0.48);
     ctx.rotate(-Math.PI / 2);
-    drawSonicPrintsMark(ctx, 0, 0, 32, "#1f2328", "#6d7680");
+    drawSonicPrintsMark(ctx, 0, 0, 32, MOCKUP_COLORS.ink, MOCKUP_COLORS.coolGray);
     ctx.restore();
   });
   const tapeCurve = new THREE.CatmullRomCurve3([
@@ -728,15 +729,15 @@ function createPackagingAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
 
   /* 2. Natural Oat-Kraft Padded Shipping Pouch (Right-Back) */
   const pouchMap = tex(512, 640, (ctx, w, h) => {
-    makeSubtleGrain("#e8e1d3", 900, 0.03)(ctx, w, h);
-    ctx.fillStyle = "#faf8f4";
+    makeSubtleGrain(THEME_COLORS.creamMuted, 900, 0.03)(ctx, w, h);
+    ctx.fillStyle = MOCKUP_COLORS.paper;
     ctx.fillRect(w * 0.14, h * 0.24, w * 0.72, h * 0.46);
-    ctx.strokeStyle = "#2b3036";
+    ctx.strokeStyle = MOCKUP_COLORS.steelDark;
     ctx.lineWidth = 3;
     ctx.strokeRect(w * 0.14, h * 0.24, w * 0.72, h * 0.46);
-    ctx.fillStyle = "#355c7d";
+    ctx.fillStyle = MOCKUP_COLORS.blue;
     ctx.fillRect(w * 0.14, h * 0.24, w * 0.72, h * 0.07);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.48, 38, "#1e2227", "#355c7d");
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.48, 38, MOCKUP_COLORS.ink, MOCKUP_COLORS.blue);
   });
   const pouchMat = registerLab(new THREE.MeshPhysicalMaterial({ map: pouchMap, roughness: 0.72, metalness: 0.0 }));
   const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.32, 0.28), pouchMat);
@@ -754,15 +755,15 @@ function createPackagingAssembly(tex: (w: number, h: number, fn: (c: CanvasRende
 
   /* 3. Small Ivory Rigid Gift Box (Front-Right) */
   const giftBox = new THREE.Group();
-  const giftBaseMat = registerLab(new THREE.MeshPhysicalMaterial({ color: 0xe6dfd3, roughness: 0.78 }));
-  const giftLidMat = registerLab(new THREE.MeshPhysicalMaterial({ color: 0xf4f0e8, roughness: 0.65 }));
+  const giftBaseMat = registerLab(new THREE.MeshPhysicalMaterial({ color: THEME_HEX.creamMuted, roughness: 0.78 }));
+  const giftLidMat = registerLab(new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.paperWarm, roughness: 0.65 }));
   const gBase = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.32, 0.75), giftBaseMat);
   const gLid = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.75), giftLidMat);
   gLid.position.set(0, 0.38, -0.22);
   gLid.rotation.x = -0.9;
   const gCard = new THREE.Mesh(
     new THREE.BoxGeometry(0.58, 0.02, 0.58),
-    new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.5 }),
+    new THREE.MeshStandardMaterial({ color: THEME_HEX.cream, roughness: 0.5 }),
   );
   gCard.position.y = 0.17;
   giftBox.add(gBase, gLid, gCard);
@@ -824,35 +825,35 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
 
   /* 1. Primary Hardcover Executive Book (warm cognac leather cover, blind-debossed border, gold foil stamp) */
   const coverTex = tex(512, 700, (ctx, w, h) => {
-    makeSubtleGrain("#8a512d", 950, 0.04)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.leather, 950, 0.04)(ctx, w, h);
 
     // Subtle debossed border frame
-    ctx.strokeStyle = "rgba(56,28,12,0.38)";
+    ctx.strokeStyle = withAlpha(MOCKUP_COLORS.leatherCrease, 0.38);
     ctx.lineWidth = 3;
     ctx.strokeRect(w * 0.08, h * 0.06, w * 0.84, h * 0.88);
 
     // Subtle gold-foil bottom corner rule
-    ctx.fillStyle = "#e0c28b";
+    ctx.fillStyle = MOCKUP_COLORS.goldLight;
     ctx.fillRect(w * 0.24, h * 0.45, w * 0.48, 2.5);
 
-    drawSonicPrintsMark(ctx, w * 0.48, h * 0.34, 42, "#f8edd8", "#e0c28b");
-    ctx.fillStyle = "rgba(248,237,216,0.78)";
+    drawSonicPrintsMark(ctx, w * 0.48, h * 0.34, 42, MOCKUP_COLORS.foilCream, MOCKUP_COLORS.goldLight);
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.foilCream, 0.78);
     ctx.font = `500 13px ${FONT}`;
     ctx.textAlign = "center";
     ctx.fillText("EXECUTIVE JOURNAL · A5", w * 0.48, h * 0.41);
   });
 
   const spineTex = tex(128, 512, (ctx, w, h) => {
-    makeSubtleGrain("#734121", 300, 0.035)(ctx, w, h);
-    ctx.fillStyle = "#e0c28b";
+    makeSubtleGrain(MOCKUP_COLORS.leatherDark, 300, 0.035)(ctx, w, h);
+    ctx.fillStyle = MOCKUP_COLORS.goldLight;
     ctx.fillRect(0, h * 0.14, w, h * 0.015);
     ctx.fillRect(0, h * 0.84, w, h * 0.015);
   });
 
   const pagesTex = tex(256, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#f5efe2";
+    ctx.fillStyle = MOCKUP_COLORS.paperWarm;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(60,40,20,0.08)";
+    ctx.fillStyle = withAlpha(MOCKUP_COLORS.paperShadow, 0.08);
     for (let x = 0; x < w; x += 6) {
       ctx.fillRect(x, 0, 1.5, h);
     }
@@ -863,7 +864,7 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
 
   const coverMat = registerLab(new THREE.MeshPhysicalMaterial({ map: coverTex, roughness: 0.56, metalness: 0.04 }));
   const spineMat = registerLab(new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.58, metalness: 0.04 }));
-  const backCoverMat = registerLab(new THREE.MeshPhysicalMaterial({ color: 0x7d4827, roughness: 0.58, metalness: 0.04 }));
+  const backCoverMat = registerLab(new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.leatherDeep, roughness: 0.58, metalness: 0.04 }));
   const pagesMat = new THREE.MeshStandardMaterial({ map: pagesTex, roughness: 0.88 });
 
   const notebook = new THREE.Group();
@@ -890,7 +891,7 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
   // Clean wrap-around dark espresso elastic band
   const band = new THREE.Mesh(
     makeRoundedSlab(0.068, 1.74, 0.015, 0.285),
-    new THREE.MeshStandardMaterial({ color: 0x261d18, roughness: 0.65 }),
+    new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.leatherShadow, roughness: 0.65 }),
   );
   band.position.set(0.38, 0, 0);
 
@@ -902,7 +903,7 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
   ]);
   const ribbon = new THREE.Mesh(
     new THREE.TubeGeometry(ribbonCurve, 12, 0.018, 4, false),
-    new THREE.MeshStandardMaterial({ color: 0x732a26, roughness: 0.45 }),
+    new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.maroon, roughness: 0.45 }),
   );
   ribbon.scale.set(1.4, 1, 0.35);
 
@@ -929,21 +930,21 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
   /* 2. Companion Slate-Blue Linen Pocket Book (stacked behind-left for a clean 2-book set) */
   const pocketBook = new THREE.Group();
   const pocketCoverTex = tex(384, 512, (ctx, w, h) => {
-    makeSubtleGrain("#4f667a", 700, 0.025)(ctx, w, h);
-    ctx.fillStyle = "#2d3b47";
+    makeSubtleGrain(MOCKUP_COLORS.folderBlue, 700, 0.025)(ctx, w, h);
+    ctx.fillStyle = MOCKUP_COLORS.slate;
     ctx.fillRect(0, 0, w * 0.18, h);
-    drawSonicPrintsMark(ctx, w * 0.58, h * 0.44, 30, "#f7f5f0", "#d4b075");
+    drawSonicPrintsMark(ctx, w * 0.58, h * 0.44, 30, MOCKUP_COLORS.paperSoft, MOCKUP_COLORS.gold);
   });
   const pocketCoverMat = registerLab(new THREE.MeshPhysicalMaterial({ map: pocketCoverTex, roughness: 0.65 }));
   const pocketSlab = makeRoundedSlab(0.86, 1.2, 0.05, 0.022);
   const pPages = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.12, 0.14), pagesMat);
   const pFront = new THREE.Mesh(pocketSlab, pocketCoverMat);
   pFront.position.set(0.01, 0, 0.085);
-  const pBack = new THREE.Mesh(pocketSlab, new THREE.MeshStandardMaterial({ color: 0x455a6d, roughness: 0.7 }));
+  const pBack = new THREE.Mesh(pocketSlab, new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.folderBlueDark, roughness: 0.7 }));
   pBack.position.set(0.01, 0, -0.085);
   const pSpine = new THREE.Mesh(
     new THREE.CylinderGeometry(0.098, 0.098, 1.2, 18, 1, false, Math.PI, Math.PI),
-    new THREE.MeshStandardMaterial({ color: 0x2d3b47, roughness: 0.65 }),
+    new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.slate, roughness: 0.65 }),
   );
   pSpine.position.set(-0.4, 0, 0);
   pocketBook.add(pPages, pFront, pBack, pSpine);
@@ -960,8 +961,8 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
 
   /* 3. Matte Black & Chrome Executive Pen */
   const pen = new THREE.Group();
-  const barrelMat = registerLab(new THREE.MeshPhysicalMaterial({ color: 0x1b1e23, roughness: 0.28, metalness: 0.65, clearcoat: 0.5 }));
-  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8dde2, metalness: 0.9, roughness: 0.18 });
+  const barrelMat = registerLab(new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.ink, roughness: 0.28, metalness: 0.65, clearcoat: 0.5 }));
+  const chromeMat = new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.chrome, metalness: 0.9, roughness: 0.18 });
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.048, 1.42, 24), barrelMat);
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.18, 24), chromeMat);
   tip.position.y = -0.8;
@@ -982,12 +983,12 @@ function createStationeryAssembly(tex: (w: number, h: number, fn: (c: CanvasRend
 
   /* 4. Rounded-Corner Fanned Crisp Cotton Business Cards */
   const cardTex = tex(512, 320, (ctx, w, h) => {
-    makeSubtleGrain("#faf8f4", 350, 0.015)(ctx, w, h);
-    ctx.fillStyle = "#262b31";
+    makeSubtleGrain(MOCKUP_COLORS.paper, 350, 0.015)(ctx, w, h);
+    ctx.fillStyle = MOCKUP_COLORS.graphite;
     ctx.fillRect(0, h * 0.85, w, h * 0.15);
-    ctx.fillStyle = "#b5894c";
+    ctx.fillStyle = MOCKUP_COLORS.brass;
     ctx.fillRect(0, h * 0.82, w, h * 0.03);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.44, 38, "#1c2026", "#b5894c");
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.44, 38, MOCKUP_COLORS.ink, MOCKUP_COLORS.brass);
   });
   const cardMat = registerLab(new THREE.MeshPhysicalMaterial({ map: cardTex, roughness: 0.35, clearcoat: 0.25 }));
   const cardGeo = makeRoundedSlab(0.88, 0.52, 0.04, 0.01);
@@ -1030,21 +1031,21 @@ function createPromoAssembly(tex: (w: number, h: number, fn: (c: CanvasRendering
 
   /* 1. Unbleached Natural Canvas Tote Bag */
   const toteTex = tex(512, 600, (ctx, w, h) => {
-    makeSubtleGrain("#ebe2d0", 1100, 0.04)(ctx, w, h);
+    makeSubtleGrain(MOCKUP_COLORS.canvas, 1100, 0.04)(ctx, w, h);
     // Clean screen-printed graphic circle & horizon accent
-    ctx.fillStyle = "#355c7d";
+    ctx.fillStyle = MOCKUP_COLORS.blue;
     ctx.beginPath();
     ctx.arc(w * 0.5, h * 0.58, w * 0.21, Math.PI, 0);
     ctx.fill();
-    ctx.fillStyle = "#c75d44";
+    ctx.fillStyle = MOCKUP_COLORS.clayRed;
     ctx.beginPath();
     ctx.arc(w * 0.5, h * 0.62, w * 0.12, 0, Math.PI);
     ctx.fill();
-    ctx.fillStyle = "#20242a";
+    ctx.fillStyle = MOCKUP_COLORS.ink;
     ctx.fillRect(w * 0.24, h * 0.59, w * 0.52, 5);
-    drawSonicPrintsMark(ctx, w * 0.5, h * 0.34, 36, "#20242a", "#c75d44");
+    drawSonicPrintsMark(ctx, w * 0.5, h * 0.34, 36, MOCKUP_COLORS.ink, MOCKUP_COLORS.clayRed);
   });
-  const canvasMat = registerLab(new THREE.MeshPhysicalMaterial({ color: 0xe6dcc8, roughness: 0.94, sheen: 0.5 }));
+  const canvasMat = registerLab(new THREE.MeshPhysicalMaterial({ color: MOCKUP_HEX.canvasDeep, roughness: 0.94, sheen: 0.5 }));
   const toteFrontMat = registerLab(new THREE.MeshPhysicalMaterial({ map: toteTex, roughness: 0.9, sheen: 0.45 }));
 
   const tote = new THREE.Group();
@@ -1081,14 +1082,14 @@ function createPromoAssembly(tex: (w: number, h: number, fn: (c: CanvasRendering
 
   /* 2. White PVC Event ID Badge beside Tote */
   const badgeTex = tex(256, 360, (ctx, w, h) => {
-    ctx.fillStyle = "#f8f9fa";
+    ctx.fillStyle = MOCKUP_COLORS.paper;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#2b577a";
+    ctx.fillStyle = MOCKUP_COLORS.blueDeep;
     ctx.fillRect(0, 0, w, h * 0.24);
-    ctx.fillStyle = "#dde3e8";
+    ctx.fillStyle = MOCKUP_COLORS.chrome;
     ctx.fillRect(w * 0.2, h * 0.72, w * 0.6, 8);
     ctx.fillRect(w * 0.28, h * 0.78, w * 0.44, 6);
-    drawSonicPrintsMark(ctx, w / 2, h * 0.5, 24, "#1e2329", "#2b577a");
+    drawSonicPrintsMark(ctx, w / 2, h * 0.5, 24, MOCKUP_COLORS.ink, MOCKUP_COLORS.blueDeep);
   });
   const badge = new THREE.Mesh(
     new THREE.BoxGeometry(0.56, 0.82, 0.03),
@@ -1130,13 +1131,13 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
 
   /* 1. Unrolling Custom Printed Sticker / Label Tape Roll */
   const stickerPalettes = [
-    { top: "#e05a47", bot: "#355c7d" },
-    { top: "#3b82b6", bot: "#e5a935" },
-    { top: "#429b82", bot: "#24303c" },
-    { top: "#e5a935", bot: "#c94c3c" },
+    { top: MOCKUP_COLORS.coral, bot: MOCKUP_COLORS.blue },
+    { top: MOCKUP_COLORS.skyBlue, bot: MOCKUP_COLORS.mustard },
+    { top: MOCKUP_COLORS.teal, bot: MOCKUP_COLORS.navyInk },
+    { top: MOCKUP_COLORS.mustard, bot: MOCKUP_COLORS.redSoft },
   ];
   const stripTex = tex(1024, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#f4f2ec";
+    ctx.fillStyle = MOCKUP_COLORS.paperSoft;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 4; i++) {
       const cx = w * (0.125 + i * 0.25);
@@ -1146,7 +1147,7 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
       ctx.beginPath();
       ctx.arc(cx, cy, h * 0.39, 0, Math.PI * 2);
       ctx.clip();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = THEME_COLORS.white;
       ctx.fillRect(cx - h * 0.4, 0, h * 0.8, h);
       ctx.fillStyle = pal.top;
       ctx.beginPath();
@@ -1156,10 +1157,10 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
       ctx.beginPath();
       ctx.arc(cx - 24, cy + 28, h * 0.21, 0, Math.PI * 2);
       ctx.fill();
-      drawSonicPrintsMark(ctx, cx, cy, 20, "#1c2026", pal.top);
+      drawSonicPrintsMark(ctx, cx, cy, 20, MOCKUP_COLORS.ink, pal.top);
       ctx.restore();
       // Sticker die-cut outline
-      ctx.strokeStyle = "rgba(28,32,38,0.18)";
+      ctx.strokeStyle = withAlpha(MOCKUP_COLORS.ink, 0.18);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, h * 0.39, 0, Math.PI * 2);
@@ -1177,12 +1178,12 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
       side: THREE.DoubleSide,
     }),
   );
-  const coreMat = new THREE.MeshStandardMaterial({ color: 0xb99265, roughness: 0.88 });
+  const coreMat = new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.tapeCore, roughness: 0.88 });
 
   const rollGroup = new THREE.Group();
   const outerRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.62, 42, 1, true), stickerMat);
   outerRoll.rotation.x = Math.PI / 2;
-  const sideRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.62, 42), new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.7, side: THREE.DoubleSide }));
+  const sideRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.62, 42), new THREE.MeshStandardMaterial({ color: THEME_HEX.creamMuted, roughness: 0.7, side: THREE.DoubleSide }));
   const sideRingBack = sideRing.clone();
   sideRing.position.z = 0.31;
   sideRingBack.position.z = -0.31;
@@ -1232,8 +1233,8 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
 
   /* 2. Floating Die-Cut Circular Stickers (vibrant full-color vinyl prints) */
   const discVariants = [
-    { bg: "#ffffff", accentA: "#3b82b6", accentB: "#e5a935", text: "#1c2026" },
-    { bg: "#ffffff", accentA: "#e05a47", accentB: "#429b82", text: "#1c2026" },
+    { bg: THEME_COLORS.white, accentA: MOCKUP_COLORS.skyBlue, accentB: MOCKUP_COLORS.mustard, text: MOCKUP_COLORS.ink },
+    { bg: THEME_COLORS.white, accentA: MOCKUP_COLORS.coral, accentB: MOCKUP_COLORS.teal, text: MOCKUP_COLORS.ink },
   ];
   for (let i = 0; i < 2; i++) {
     const v = discVariants[i];
@@ -1252,9 +1253,9 @@ function createStickersAssembly(tex: (w: number, h: number, fn: (c: CanvasRender
     });
     const discMat = registerLab(new THREE.MeshPhysicalMaterial({ map: discTex, roughness: 0.25, clearcoat: 0.8 }));
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.025, 36), [
-      new THREE.MeshStandardMaterial({ color: 0xf7f5f0 }),
+      new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.paperSoft }),
       discMat,
-      new THREE.MeshStandardMaterial({ color: 0xf7f5f0 }),
+      new THREE.MeshStandardMaterial({ color: MOCKUP_HEX.paperSoft }),
     ]);
     disc.rotation.set(Math.PI / 2 - 0.25, 0.25 * (i === 0 ? 1 : -1), 0.2);
     disc.position.set(-0.75 + i * 0.45, 0.65 - i * 0.38, 0.35 + i * 0.12);
@@ -1355,12 +1356,12 @@ export default function BrandShowcaseScene({
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-        scene.fog = new THREE.FogExp2(0x031109, 0.068);
+        scene.fog = new THREE.FogExp2(THEME_HEX.studioBg, 0.068);
 
         /* Studio lighting (neutral true-to-color product illumination, no floor hotspots) */
-        scene.add(new THREE.HemisphereLight(0xf3f5f4, 0x16241c, 1.45));
+        scene.add(new THREE.HemisphereLight(MOCKUP_HEX.lightSky, MOCKUP_HEX.lightGround, 1.45));
 
-        const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.35);
+        const keyLight = new THREE.DirectionalLight(THEME_HEX.creamGlow, 2.35);
         keyLight.position.set(-4.5, 7.5, 8.5);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
@@ -1373,20 +1374,20 @@ export default function BrandShowcaseScene({
         keyLight.shadow.camera.bottom = -4;
         scene.add(keyLight);
 
-        const rimWarm = new THREE.DirectionalLight(0xfff0dc, 0.95);
+        const rimWarm = new THREE.DirectionalLight(MOCKUP_HEX.lightRimWarm, 0.95);
         rimWarm.position.set(5.4, 3.2, -3.5);
         scene.add(rimWarm);
 
-        const rimCool = new THREE.DirectionalLight(0xd4e2ee, 0.7);
+        const rimCool = new THREE.DirectionalLight(MOCKUP_HEX.lightRimCool, 0.7);
         rimCool.position.set(-5.2, 2.5, -3.2);
         scene.add(rimCool);
 
         /* Matte dark forest studio floor */
         const floorTex = labelTexture(512, 512, (ctx, w, h) => {
           const g = ctx.createRadialGradient(w * 0.56, h * 0.5, 16, w * 0.54, h * 0.5, w * 0.5);
-          g.addColorStop(0, "#10321e");
-          g.addColorStop(0.5, "#06190e");
-          g.addColorStop(1, "#020c06");
+          g.addColorStop(0, THEME_COLORS.studioFloorCenter);
+          g.addColorStop(0.5, THEME_COLORS.studioFloorMid);
+          g.addColorStop(1, THEME_COLORS.studioFloorEdge);
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, w, h);
         });
@@ -1406,9 +1407,9 @@ export default function BrandShowcaseScene({
         /* Soft contact shadow blobs on the floor */
         const shadowDiscTex = labelTexture(128, 128, (ctx, w, h) => {
           const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-          g.addColorStop(0, "rgba(0,0,0,0.65)");
-          g.addColorStop(0.55, "rgba(0,0,0,0.22)");
-          g.addColorStop(1, "rgba(0,0,0,0)");
+          g.addColorStop(0, withAlpha(THEME_COLORS.black, 0.65));
+          g.addColorStop(0.55, withAlpha(THEME_COLORS.black, 0.22));
+          g.addColorStop(1, withAlpha(THEME_COLORS.black, 0));
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, w, h);
         });
@@ -1424,7 +1425,7 @@ export default function BrandShowcaseScene({
         const dustGeo = new THREE.BufferGeometry();
         dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
         const dustMat = new THREE.PointsMaterial({
-          color: 0xe6d3b3,
+          color: THEME_HEX.creamDust,
           size: 0.032,
           transparent: true,
           opacity: 0.38,

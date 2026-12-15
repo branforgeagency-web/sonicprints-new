@@ -33,7 +33,7 @@ function CustomerCard({ c, selected, onSelect, delay }: { c: Customer; selected:
           <span
             key={m}
             aria-hidden="true"
-            className={`absolute h-3 w-3 transition-colors duration-300 ${m} ${selected ? "border-[#bd5501]" : "border-[var(--d-muted)]/40"}`}
+            className={`absolute h-3 w-3 transition-colors duration-300 ${m} ${selected ? "border-accent" : "border-[var(--d-muted)]/40"}`}
           />
         ),
       )}
@@ -43,15 +43,15 @@ function CustomerCard({ c, selected, onSelect, delay }: { c: Customer; selected:
         onClick={onSelect}
         aria-pressed={selected}
         className={`group relative flex aspect-[1.75] w-full cursor-pointer flex-col overflow-hidden rounded-lg p-5 text-left transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          b2b ? "bg-[#001408] text-[#f7f4ee]" : "bg-[#f7f4ee] text-[#001408]"
+          b2b ? "bg-ink text-cream" : "bg-cream text-ink"
         } ${
           selected
-            ? "-translate-y-1.5 shadow-[0_24px_40px_-18px_rgba(189,85,1,0.75)] ring-2 ring-[#bd5501]"
-            : "shadow-[0_14px_30px_-20px_rgba(0,0,0,0.6)] ring-1 ring-black/5 hover:-translate-y-1 hover:-rotate-[0.6deg]"
+            ? "-translate-y-1.5 shadow-[0_24px_40px_-18px_color-mix(in_srgb,var(--brand-accent)_75%,transparent)] ring-2 ring-accent"
+            : "shadow-[0_14px_30px_-20px_color-mix(in_srgb,var(--brand-black)_60%,transparent)] ring-1 ring-black/5 hover:-translate-y-1 hover:-rotate-[0.6deg]"
         }`}
       >
         {/* Accent edge + giant monogram */}
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#bd5501]" />
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-accent" />
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute -right-3 -bottom-10 text-[150px] leading-none font-black transition-transform duration-500 group-hover:scale-110 ${
@@ -70,7 +70,7 @@ function CustomerCard({ c, selected, onSelect, delay }: { c: Customer; selected:
           </span>
           <span
             className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
-              rank <= 3 ? "bg-[#bd5501] text-white" : b2b ? "bg-white/10 text-white/70" : "bg-black/[0.06] text-black/60"
+              rank <= 3 ? "bg-accent text-white" : b2b ? "bg-white/10 text-white/70" : "bg-black/[0.06] text-black/60"
             }`}
           >
             #{rank}
@@ -84,12 +84,12 @@ function CustomerCard({ c, selected, onSelect, delay }: { c: Customer; selected:
             <span className="block text-[20px] leading-none font-black tabular-nums">{inr(c.spent, 0)}</span>
             <span className={`mt-1 block text-[11px] ${b2b ? "text-white/55" : "text-black/50"}`}>{c.orders} orders</span>
           </span>
-          <span className={`text-[10px] font-bold tracking-[0.18em] ${b2b ? "text-[#e9a23b]" : "text-[#bd5501]"}`}>{c.type}</span>
+          <span className={`text-[10px] font-bold tracking-[0.18em] ${b2b ? "text-[var(--d-amber)]" : "text-accent"}`}>{c.type}</span>
         </span>
 
         {/* Ink level = share of the top spender */}
         <span className={`mt-3 block h-1 overflow-hidden rounded-full ${b2b ? "bg-white/10" : "bg-black/10"}`}>
-          <span className="block h-full rounded-full bg-gradient-to-r from-[#bd5501] to-[#e9a23b]" style={{ width: `${ink}%` }} />
+          <span className="block h-full rounded-full bg-gradient-to-r from-accent to-[var(--d-amber)]" style={{ width: `${ink}%` }} />
         </span>
       </button>
     </div>
@@ -126,7 +126,7 @@ export default function CustomersView() {
               type="button"
               onClick={() => setType(t)}
               className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                type === t ? "bg-[#bd5501] text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
+                type === t ? "bg-accent text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
               }`}
             >
               {t}
@@ -138,7 +138,7 @@ export default function CustomersView() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-              className="h-9 cursor-pointer rounded-lg border border-[var(--d-border)] bg-[var(--d-card)] px-2 text-[var(--d-text)] outline-none focus:border-[#bd5501]"
+              className="h-9 cursor-pointer rounded-lg border border-[var(--d-border)] bg-[var(--d-card)] px-2 text-[var(--d-text)] outline-none focus:border-accent"
             >
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -157,7 +157,7 @@ export default function CustomersView() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search customers…"
             aria-label="Search customers"
-            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-[#bd5501]"
+            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-accent"
           />
         </label>
       </div>

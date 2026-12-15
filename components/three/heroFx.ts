@@ -4,6 +4,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { glslColor, THEME_COLORS, THEME_HEX } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Hero post-processing: bloom, a cursor "wet ink" trail that ripples  */
@@ -131,7 +132,7 @@ void main() {
   );
 
   // wet ink sheen where the cursor has been
-  col += vec3(1.0, 0.42, 0.08) * tr.z * 0.03;
+  col += ${glslColor(THEME_COLORS.secondaryTrail)} * tr.z * 0.03;
 
   // vignette + grain (display space)
   float v = smoothstep(1.25, 0.35, length(c * vec2(1.05, 1.25)));
@@ -148,7 +149,7 @@ void main() {
     float bleed = smoothstep(field - 0.045, field, front) * (1.0 - paper);
     col = mix(col, uInk, bleed * 0.35);
     col = mix(col, uPaper, paper);
-    col += vec3(1.0, 0.38, 0.05) * rim * (1.0 - paper) * 0.22 * step(0.001, uDissolve) * step(uDissolve, 0.999);
+    col += ${glslColor(THEME_COLORS.secondaryEmber)} * rim * (1.0 - paper) * 0.22 * step(0.001, uDissolve) * step(uDissolve, 0.999);
   }
 
   gl_FragColor = vec4(col, 1.0);
@@ -175,7 +176,7 @@ export function createHeroFx(
   camera: THREE.Camera,
   {
     bloom = true,
-    paper = 0xf7f7f5,
+    paper = THEME_HEX.paper,
     bloomStrength = 0.5,
     bloomThreshold = 0.9,
   }: { bloom?: boolean; paper?: THREE.ColorRepresentation; bloomStrength?: number; bloomThreshold?: number } = {},
@@ -195,7 +196,7 @@ export function createHeroFx(
       uAberr: { value: 0.002 },
       uDissolve: { value: 0 },
       uPaper: { value: srgb(paper) },
-      uInk: { value: srgb(0x001408) },
+      uInk: { value: srgb(THEME_HEX.primary) },
       uRes: { value: new THREE.Vector2(1, 1) },
     },
     vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,

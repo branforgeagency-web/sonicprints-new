@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { THEME_COLORS } from "@/theme";
 
 const RADIUS = 22;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -48,7 +49,7 @@ export default function ScrollToTop() {
       onClick={toTop}
       aria-label="Back to top"
       title="Back to top"
-      className={`group fixed right-4 bottom-4 z-30 grid h-12 w-12 animate-[fab-rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.4s_backwards] place-items-center rounded-full bg-ink text-cream shadow-[0_10px_30px_-10px_rgba(0,20,8,0.6)] ring-1 ring-cream/25 transition-[background-color,transform] duration-300 hover:bg-accent active:scale-90 motion-reduce:animate-none sm:right-6 sm:bottom-6 sm:h-14 sm:w-14`}
+      className={`group fixed right-4 bottom-4 z-30 grid h-12 w-12 animate-[fab-rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.4s_backwards] place-items-center rounded-full bg-ink text-cream shadow-[0_10px_30px_-10px_color-mix(in_srgb,var(--brand-ink)_60%,transparent)] ring-1 ring-cream/25 transition-[background-color,transform] duration-300 hover:bg-accent active:scale-90 motion-reduce:animate-none sm:right-6 sm:bottom-6 sm:h-14 sm:w-14`}
     >
       {/* Scroll progress ring */}
       <svg viewBox="0 0 48 48" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90">
@@ -59,7 +60,7 @@ export default function ScrollToTop() {
           cy="24"
           r={RADIUS}
           fill="none"
-          stroke="#bd5501"
+          stroke={THEME_COLORS.secondary}
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}

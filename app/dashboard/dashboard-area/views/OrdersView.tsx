@@ -8,13 +8,13 @@ import { DataTable, type Column } from "../../table";
 const FILTERS: ("All" | OrderStatus)[] = ["All", "Pending", "Processing", "Delivered"];
 
 export const STATUS_TONE: Record<OrderStatus, string> = {
-  Pending: "bg-[#d9731a]/15 text-[#d9731a]",
-  Processing: "bg-[#3f8f6b]/15 text-[#3f8f6b]",
-  Delivered: "bg-[#0f6b3e]/15 text-[#2f9a62]",
+  Pending: "bg-[var(--d-warm)]/15 text-[var(--d-warm)]",
+  Processing: "bg-[var(--d-success-light)]/15 text-[var(--d-success-light)]",
+  Delivered: "bg-[var(--d-success)]/15 text-[var(--d-success-bright)]",
 };
 
 const COLUMNS: Column<Order>[] = [
-  { key: "id", header: "Order ID", className: "font-mono text-xs font-semibold text-[#bd5501]" },
+  { key: "id", header: "Order ID", className: "font-mono text-xs font-semibold text-accent" },
   { key: "customer", header: "Customer", className: "font-medium" },
   { key: "product", header: "Product", className: "text-[var(--d-muted)]" },
   { key: "qty", header: "Qty", className: "tabular-nums" },
@@ -46,7 +46,7 @@ export default function OrdersView() {
               type="button"
               onClick={() => setFilter(f)}
               className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                filter === f ? "bg-[#bd5501] text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
+                filter === f ? "bg-accent text-white" : "bg-[var(--d-hover)] text-[var(--d-muted)] hover:text-[var(--d-text)]"
               }`}
             >
               {f}
@@ -62,7 +62,7 @@ export default function OrdersView() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search orders…"
             aria-label="Search orders"
-            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-[#bd5501]"
+            className="h-11 w-full rounded-xl border border-[var(--d-border)] bg-transparent pr-4 pl-10 text-sm text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)] focus:border-accent"
           />
         </label>
       </div>

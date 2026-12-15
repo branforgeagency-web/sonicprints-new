@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Kit } from "@/lib/kits";
+import { THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { roundedCard } from "./card";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { FONT, labelTexture, wrapText, type Painter } from "./textures";
@@ -11,8 +12,8 @@ import { FONT, labelTexture, wrapText, type Painter } from "./textures";
 /* Card artwork                                                        */
 /* ------------------------------------------------------------------ */
 
-const ACCENT = "#bd5501";
-const INK = "#001408";
+const ACCENT = THEME_COLORS.secondary;
+const INK = THEME_COLORS.primary;
 const TEX_W = 640;
 const TEX_H = 890;
 
@@ -20,7 +21,7 @@ function paintFront(kit: Kit, total: number, label: string): Painter {
   return (ctx, w, h) => {
     ctx.fillStyle = kit.background;
     ctx.fillRect(0, 0, w, h);
-    const dim = kit.color === INK ? "rgba(0,20,8,0.55)" : "rgba(247,244,238,0.6)";
+    const dim = kit.color === INK ? withAlpha(THEME_COLORS.ink, 0.55) : withAlpha(THEME_COLORS.cream, 0.6);
     const accent = kit.background === ACCENT ? INK : ACCENT;
 
     ctx.fillStyle = dim;
@@ -58,7 +59,7 @@ function paintFront(kit: Kit, total: number, label: string): Painter {
 const paintBack: Painter = (ctx, w, h) => {
   ctx.fillStyle = INK;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "rgba(189,85,1,0.22)";
+  ctx.fillStyle = withAlpha(THEME_COLORS.accent, 0.22);
   for (let y = 0; y < h; y += 28) {
     for (let x = (y / 28) % 2 ? 14 : 0; x < w; x += 28) {
       ctx.beginPath();
@@ -66,7 +67,7 @@ const paintBack: Painter = (ctx, w, h) => {
       ctx.fill();
     }
   }
-  ctx.fillStyle = "#f7f4ee";
+  ctx.fillStyle = THEME_COLORS.cream;
   ctx.font = `900 ${w * 0.12}px ${FONT}`;
   ctx.textAlign = "center";
   ctx.fillText("SONIC", w / 2, h * 0.5);
@@ -111,8 +112,8 @@ export default function KitRingScene({ kits, label = "KIT", activeRef, onSelect,
       host,
       ({ scene, camera, pointer }) => {
         scene.fog = new THREE.Fog(BRAND.ink, 10, 24);
-        scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-        const key = new THREE.DirectionalLight(0xffffff, 1.3);
+        scene.add(new THREE.AmbientLight(THEME_HEX.white, 1.1));
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 1.3);
         key.position.set(3, 6, 10);
         scene.add(key);
         const rim = new THREE.PointLight(BRAND.accent, 60, 20, 1.5);

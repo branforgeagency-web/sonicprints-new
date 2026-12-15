@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { faceGeometry } from "./card";
 import { PAINT } from "./painters";
 import { createMorphPoints, sampleSphere } from "./morphPoints";
@@ -27,7 +28,7 @@ const SPARKS = 260;
 /** Uniforms shared by every printable material: where the print line is, and its glow. */
 export const shared = {
   uBeamX: { value: 0 },
-  uGlow: { value: new THREE.Color(0xff8a2a).multiplyScalar(2.2) },
+  uGlow: { value: new THREE.Color(THEME_HEX.secondaryGlow).multiplyScalar(2.2) },
 };
 
 export interface PrintState {
@@ -128,11 +129,11 @@ export function buildProducts(
   /* business cards */
   {
     const g = new THREE.Group();
-    const front = printable(tex(700, 400, PAINT.cardFront), 0xf3efe6, {
+    const front = printable(tex(700, 400, PAINT.cardFront), THEME_HEX.paperAlt, {
       roughness: 0.35,
     });
-    const edge = plain(0xf3efe6);
-    const back = plain(0xf3efe6);
+    const edge = plain(THEME_HEX.paperAlt);
+    const back = plain(THEME_HEX.paperAlt);
     const geo = new THREE.BoxGeometry(1.75, 1, 0.03);
     for (let i = 0; i < 3; i++) {
       const card = new THREE.Mesh(geo, [edge, edge, edge, edge, front, back]);
@@ -146,11 +147,11 @@ export function buildProducts(
   /* mug */
   {
     const g = new THREE.Group();
-    const body = printable(tex(1024, 512, PAINT.mug), 0xf3efe6, {
+    const body = printable(tex(1024, 512, PAINT.mug), THEME_HEX.paperAlt, {
       roughness: 0.22,
       side: THREE.DoubleSide,
     });
-    const cream = plain(0xf3efe6, { roughness: 0.22 });
+    const cream = plain(THEME_HEX.paperAlt, { roughness: 0.22 });
     const cyl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.6, 0.55, 1.3, 48, 1, true),
       body,
@@ -174,10 +175,10 @@ export function buildProducts(
   {
     const g = new THREE.Group();
     const shape = tshirtShape();
-    const front = printable(tex(600, 630, PAINT.tshirt), 0xf1eee7, {
+    const front = printable(tex(600, 630, PAINT.tshirt), THEME_HEX.creamSoft, {
       roughness: 0.9,
     });
-    const fabric = plain(0xe7e2d8, { roughness: 0.95 });
+    const fabric = plain(THEME_HEX.creamShirt, { roughness: 0.95 });
     const face = new THREE.Mesh(faceGeometry(shape, 2, 2.1), front);
     face.position.z = 0.051;
     const back = new THREE.Mesh(faceGeometry(shape, 2, 2.1), fabric);
@@ -199,7 +200,7 @@ export function buildProducts(
 
   /* packaging box */
   {
-    const mat = printable(tex(512, 512, PAINT.box), 0xc9a36f, {
+    const mat = printable(tex(512, 512, PAINT.box), THEME_HEX.kraftLight, {
       roughness: 0.75,
     });
     const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.3), mat);
@@ -209,17 +210,17 @@ export function buildProducts(
   /* roll-up banner */
   {
     const g = new THREE.Group();
-    const mat = printable(tex(400, 1100, PAINT.banner), 0xf3efe6);
+    const mat = printable(tex(400, 1100, PAINT.banner), THEME_HEX.paperAlt);
     const sheetGeo = new THREE.PlaneGeometry(1.05, 2.9);
     const sheet = new THREE.Mesh(sheetGeo, mat);
     // Plain back so the print never shows mirrored from behind.
-    const backing = new THREE.Mesh(sheetGeo, plain(0xdcd6ca));
+    const backing = new THREE.Mesh(sheetGeo, plain(THEME_HEX.creamBannerBack));
     backing.rotation.y = Math.PI;
     backing.position.z = -0.005;
     g.add(backing);
     const foot = new THREE.Mesh(
       new THREE.BoxGeometry(1.2, 0.13, 0.28),
-      plain(0x2a2f2c, { metalness: 0.6, roughness: 0.35 }),
+      plain(THEME_HEX.bannerFoot, { metalness: 0.6, roughness: 0.35 }),
     );
     foot.position.y = -1.5;
     g.add(sheet, foot);
@@ -230,8 +231,8 @@ export function buildProducts(
   {
     const g = new THREE.Group();
     const toteTex = tex(512, 580, PAINT.tote);
-    const front = printable(toteTex, 0xefe7d8, { roughness: 0.95 });
-    const canvas = plain(0xe8dfcd, { roughness: 0.95 });
+    const front = printable(toteTex, THEME_HEX.creamTote, { roughness: 0.95 });
+    const canvas = plain(THEME_HEX.creamCanvas, { roughness: 0.95 });
     const bag = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.65, 0.16), [
       canvas,
       canvas,
@@ -254,10 +255,10 @@ export function buildProducts(
 
   /* notebook */
   {
-    const cover = printable(tex(450, 620, PAINT.notebook), 0xe9e4da, {
+    const cover = printable(tex(450, 620, PAINT.notebook), THEME_HEX.creamNotebook, {
       roughness: 0.6,
     });
-    const pages = plain(0xfaf8f2, { roughness: 0.9 });
+    const pages = plain(THEME_HEX.creamOffWhite, { roughness: 0.9 });
     const book = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.75, 0.2), [
       pages,
       pages,
@@ -271,12 +272,12 @@ export function buildProducts(
 
   /* sticker */
   {
-    const top = printable(tex(256, 256, PAINT.sticker), 0xffffff, {
+    const top = printable(tex(256, 256, PAINT.sticker), THEME_HEX.white, {
       roughness: 0.3,
     });
     const sticker = new THREE.Mesh(
       new THREE.CylinderGeometry(0.5, 0.5, 0.03, 48),
-      [plain(0xffffff), top, plain(0xffffff)],
+      [plain(THEME_HEX.white), top, plain(THEME_HEX.white)],
     );
     sticker.rotation.x = Math.PI / 2; // face the outside of the orbit
     const g = new THREE.Group();
@@ -302,9 +303,9 @@ function haloTexture() {
   c.width = c.height = 128;
   const ctx = c.getContext("2d")!;
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(255,255,255,0.9)");
-  g.addColorStop(0.35, "rgba(255,255,255,0.25)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
+  g.addColorStop(0, withAlpha(THEME_COLORS.white, 0.9));
+  g.addColorStop(0.35, withAlpha(THEME_COLORS.white, 0.25));
+  g.addColorStop(1, withAlpha(THEME_COLORS.white, 0));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c);
@@ -318,9 +319,9 @@ function glowTexture() {
   c.height = 8;
   const ctx = c.getContext("2d")!;
   const g = ctx.createLinearGradient(0, 0, 128, 0);
-  g.addColorStop(0, "rgba(255,138,42,0)");
-  g.addColorStop(0.5, "rgba(255,138,42,1)");
-  g.addColorStop(1, "rgba(255,138,42,0)");
+  g.addColorStop(0, withAlpha(THEME_COLORS.secondaryGlow, 0));
+  g.addColorStop(0.5, withAlpha(THEME_COLORS.secondaryGlow, 1));
+  g.addColorStop(1, withAlpha(THEME_COLORS.secondaryGlow, 0));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 8);
   const t = new THREE.CanvasTexture(c);
@@ -366,8 +367,8 @@ export default function PrintOrbitScene({
       ({ scene, camera, pointer, renderer, reduced }) => {
         scene.fog = new THREE.Fog(BRAND.ink, 13, 24);
 
-        scene.add(new THREE.HemisphereLight(0xfff4e6, 0x001408, 1.3));
-        const key = new THREE.DirectionalLight(0xffffff, 1.6);
+        scene.add(new THREE.HemisphereLight(THEME_HEX.creamTint, THEME_HEX.primary, 1.3));
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 1.6);
         key.position.set(-5, 7, 9);
         scene.add(key);
 
@@ -420,7 +421,7 @@ export default function PrintOrbitScene({
         // Soft glow behind the core that flares while a product is being printed.
         const haloMat = new THREE.SpriteMaterial({
           map: haloTexture(),
-          color: 0xff8a2a,
+          color: THEME_HEX.secondaryGlow,
           transparent: true,
           opacity: 0.35,
           blending: THREE.AdditiveBlending,
@@ -449,7 +450,7 @@ export default function PrintOrbitScene({
         const core = new THREE.Mesh(
           new THREE.PlaneGeometry(0.035, 3.6),
           new THREE.MeshBasicMaterial({
-            color: 0xffd0a0,
+            color: THEME_HEX.secondaryPeach,
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -464,7 +465,7 @@ export default function PrintOrbitScene({
         });
         const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.9), glowMat);
         const headMat = new THREE.MeshStandardMaterial({
-          color: 0x1a1f1c,
+          color: THEME_HEX.beamEmitter,
           metalness: 0.8,
           roughness: 0.3,
           emissive: BRAND.accent,
@@ -476,7 +477,7 @@ export default function PrintOrbitScene({
         beam.add(head);
         beam.add(glow, core);
         world.add(beam);
-        const beamLight = new THREE.PointLight(0xff8a2a, 18, 7, 1.6);
+        const beamLight = new THREE.PointLight(THEME_HEX.secondaryGlow, 18, 7, 1.6);
         beamLight.position.set(0, 0, RZ + 1.4);
         world.add(beamLight);
 
@@ -489,7 +490,7 @@ export default function PrintOrbitScene({
         const sparks = new THREE.Points(
           sparkGeo,
           new THREE.PointsMaterial({
-            color: 0xffa040,
+            color: THEME_HEX.secondarySpark,
             size: 0.07,
             transparent: true,
             opacity: 0.95,

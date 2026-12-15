@@ -42,11 +42,11 @@ export default function Sidebar({ view, onView, collapsed, mobileOpen, onCloseMo
       >
         {/* Logo */}
         <div className={`flex h-20 items-center gap-3 px-5 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}>
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#f7f4ee] p-1.5 ring-1 ring-[var(--d-border)]">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-cream p-1.5 ring-1 ring-[var(--d-border)]">
             <Image src={logo} alt="" priority sizes="56px" className="h-full w-auto object-contain" />
           </span>
           <span className={`text-[22px] font-extrabold tracking-[-0.03em] text-[var(--d-text)] ${collapsed ? "lg:hidden" : ""}`}>
-            Sonic<span className="text-[#bd5501]">Prints</span>
+            Sonic<span className="text-accent">Prints</span>
           </span>
         </div>
 
@@ -65,12 +65,12 @@ export default function Sidebar({ view, onView, collapsed, mobileOpen, onCloseMo
                 aria-current={on ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
                 className={`group relative flex h-12 w-full cursor-pointer items-center gap-4 rounded-xl px-4 text-[15px] font-semibold transition-colors duration-300 ${
-                  on ? "bg-[#bd5501]/12 text-[#bd5501]" : "text-[var(--d-muted)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
+                  on ? "bg-accent/12 text-accent" : "text-[var(--d-muted)] hover:bg-[var(--d-hover)] hover:text-[var(--d-text)]"
                 } ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-[#bd5501] transition-opacity ${on ? "opacity-100" : "opacity-0"}`}
+                  className={`absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-accent transition-opacity ${on ? "opacity-100" : "opacity-0"}`}
                 />
                 <Icon name={item.icon} className="h-[22px] w-[22px] shrink-0" />
                 <span className={collapsed ? "lg:hidden" : ""}>{item.label}</span>
@@ -85,7 +85,7 @@ export default function Sidebar({ view, onView, collapsed, mobileOpen, onCloseMo
             type="button"
             onClick={onLogout}
             title={collapsed ? "Log out" : undefined}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#bd5501] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(189,85,1,0.9)] transition-[background-color,transform] duration-300 hover:bg-[#a34900] active:scale-[0.98]"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-accent text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_color-mix(in_srgb,var(--brand-accent)_90%,transparent)] transition-[background-color,transform] duration-300 hover:bg-[var(--d-accent-hover)] active:scale-[0.98]"
           >
             <Icon name="logout" />
             <span className={collapsed ? "lg:hidden" : ""}>Log Out</span>

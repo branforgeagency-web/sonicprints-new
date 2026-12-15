@@ -17,7 +17,7 @@ export default function FloatingCart() {
       aria-label={count ? `Open cart, ${count} ${count === 1 ? "piece" : "pieces"}` : "Open cart"}
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
-      className={`fixed right-4 bottom-[76px] z-30 grid h-12 w-12 place-items-center rounded-full bg-accent text-cream shadow-[0_12px_30px_-10px_rgba(189,85,1,0.7)] transition-[transform,opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink active:scale-90 sm:right-6 sm:bottom-[92px] sm:h-14 sm:w-14 ${
+      className={`fixed right-4 bottom-[76px] z-30 grid h-12 w-12 place-items-center rounded-full bg-accent text-cream shadow-[0_12px_30px_-10px_color-mix(in_srgb,var(--brand-accent)_70%,transparent)] transition-[transform,opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink active:scale-90 sm:right-6 sm:bottom-[92px] sm:h-14 sm:w-14 ${
         visible ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-50 opacity-0"
       }`}
     >

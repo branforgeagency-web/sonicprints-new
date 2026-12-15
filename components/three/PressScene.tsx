@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { PRESS_COLOR_CHIPS, THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { createHeroFx, HERO_INTRO } from "./heroFx";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { FONT, labelTexture, type Painter } from "./textures";
@@ -24,9 +25,9 @@ const ROLLER_LEN = 3.5;
 const SEG_L = 520;
 const SEG_W = 40;
 
-const PAPER = "#f7f4ee";
-const INK = "#001408";
-const ACCENT = "#bd5501";
+const PAPER = THEME_COLORS.cream;
+const INK = THEME_COLORS.primary;
+const ACCENT = THEME_COLORS.secondary;
 
 /* the web's route: from high behind, down through the nip at the origin, out toward the viewer */
 const ROUTE = [
@@ -48,7 +49,7 @@ const ROUTE = [
 /* ------------------------------------------------------------------ */
 
 function cropMarks(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.strokeStyle = "rgba(0,20,8,0.55)";
+  ctx.strokeStyle = withAlpha(THEME_COLORS.ink, 0.55);
   ctx.lineWidth = 2;
   const m = 18;
   const l = 34;
@@ -68,7 +69,7 @@ function cropMarks(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 function registration(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.strokeStyle = "rgba(0,20,8,0.6)";
+  ctx.strokeStyle = withAlpha(THEME_COLORS.ink, 0.6);
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -112,12 +113,12 @@ const printSheet: Painter = (ctx, w, h) => {
     cropMarks(ctx, mx, y, iw, ih);
     registration(ctx, mx / 2, top + P / 2, 14);
     registration(ctx, w - mx / 2, top + P / 2, 14);
-    const bars = [INK, "#1d3a2a", "#4d6b5a", ACCENT, "#d9894a", "#e8c9a6"];
+    const bars = PRESS_COLOR_CHIPS;
     bars.forEach((c, k) => {
       ctx.fillStyle = c;
       ctx.fillRect(mx + k * 30, top + 42, 26, 18);
     });
-    ctx.fillStyle = "rgba(0,20,8,0.45)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.45);
     ctx.font = `500 15px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillText(`SONICPRINTS · SHEET 0${i + 1} · GANDHIPURAM PRESS`, w - mx, top + 58);
@@ -137,13 +138,13 @@ const printSheet: Painter = (ctx, w, h) => {
       ctx.arc(mx + iw - 120, y + 150, 260, 0, Math.PI * 2);
       ctx.fill();
       wordmark(ctx, mx + 60, y + ih * 0.62, 132, PAPER);
-      ctx.fillStyle = "rgba(247,244,238,0.7)";
+      ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.7);
       ctx.font = `500 30px ${FONT}`;
       ctx.fillText("WE DON'T JUST PRINT. WE BUILD BRANDS.", mx + 64, y + ih * 0.62 + 70);
-      ctx.fillStyle = "rgba(247,244,238,0.35)";
+      ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.35);
       ctx.fillRect(mx + 64, y + ih - 90, iw - 128, 2);
       ctx.font = `500 22px ${FONT}`;
-      ctx.fillStyle = "rgba(247,244,238,0.6)";
+      ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.6);
       ctx.fillText("CUSTOM PRINTING · COIMBATORE", mx + 64, y + ih - 50);
     } else if (i === 1) {
       /* business cards, 2 × 3 */
@@ -155,10 +156,10 @@ const printSheet: Painter = (ctx, w, h) => {
           const x = mx + c * (cw + gap);
           const yy = y + r * (ch + gap);
           const dark = (r + c) % 2 === 0;
-          ctx.fillStyle = dark ? INK : "#efe9de";
+          ctx.fillStyle = dark ? INK : THEME_COLORS.creamWarm;
           ctx.fillRect(x, yy, cw, ch);
           wordmark(ctx, x + 34, yy + ch * 0.48, 46, dark ? PAPER : INK);
-          ctx.fillStyle = dark ? "rgba(247,244,238,0.6)" : "rgba(0,20,8,0.55)";
+          ctx.fillStyle = dark ? withAlpha(THEME_COLORS.cream, 0.6) : withAlpha(THEME_COLORS.ink, 0.55);
           ctx.font = `500 17px ${FONT}`;
           ctx.fillText("info@sonicprints.in  ·  +91 73387 53815", x + 36, yy + ch - 34);
           ctx.fillStyle = ACCENT;
@@ -176,7 +177,7 @@ const printSheet: Painter = (ctx, w, h) => {
       ctx.fillStyle = PAPER;
       ctx.font = `900 64px ${FONT}`;
       ctx.fillText("ON ANYTHING.", mx + 56, y + 610);
-      ctx.fillStyle = "rgba(0,20,8,0.75)";
+      ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.75);
       ctx.font = `500 22px ${FONT}`;
       ctx.fillText("12 READY-MADE KITS  ·  QUOTE IN 2 WORKING HOURS", mx + 56, y + ih - 46);
     } else {
@@ -191,7 +192,7 @@ const printSheet: Painter = (ctx, w, h) => {
         ctx.beginPath();
         ctx.arc(cx, cy, 108, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(0,20,8,0.3)";
+        ctx.strokeStyle = withAlpha(THEME_COLORS.ink, 0.3);
         ctx.setLineDash([8, 8]);
         ctx.beginPath();
         ctx.arc(cx, cy, 122, 0, Math.PI * 2);
@@ -283,9 +284,9 @@ function glowTexture() {
   c.width = c.height = 128;
   const ctx = c.getContext("2d")!;
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(255,255,255,0.8)");
-  g.addColorStop(0.4, "rgba(255,255,255,0.18)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
+  g.addColorStop(0, withAlpha(THEME_COLORS.white, 0.8));
+  g.addColorStop(0.4, withAlpha(THEME_COLORS.white, 0.18));
+  g.addColorStop(1, withAlpha(THEME_COLORS.white, 0));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const tx = new THREE.CanvasTexture(c);
@@ -317,12 +318,12 @@ export default function PressScene({ className = "" }: { className?: string }) {
         scene.fog = new THREE.Fog(BRAND.ink, 14, 30);
 
         /* lights: soft key from upper left, warm rim from behind, cool fill */
-        scene.add(new THREE.HemisphereLight(0xe8efe9, 0x001408, 0.32));
-        const key = new THREE.DirectionalLight(0xfff6ea, 1.25);
+        scene.add(new THREE.HemisphereLight(THEME_HEX.creamMist, THEME_HEX.primary, 0.32));
+        const key = new THREE.DirectionalLight(THEME_HEX.creamKey, 1.25);
         key.position.set(-4, 8, 6);
-        const rim = new THREE.DirectionalLight(0xff9a50, 1.3);
+        const rim = new THREE.DirectionalLight(THEME_HEX.secondaryRim, 1.3);
         rim.position.set(3, 2, -7);
-        const fill = new THREE.DirectionalLight(0xbcd2c6, 0.45);
+        const fill = new THREE.DirectionalLight(THEME_HEX.mintFill, 0.45);
         fill.position.set(7, -1, 4);
         scene.add(key, rim, fill);
 
@@ -347,7 +348,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
           uPointer: { value: new THREE.Vector3(0, 0, 99) },
           uPush: { value: 0 },
           uBlank: { value: new THREE.Color(PAPER) },
-          uInkLine: { value: new THREE.Color(0xff8a2a) },
+          uInkLine: { value: new THREE.Color(THEME_HEX.secondaryGlow) },
         };
         const paperMat = new THREE.MeshStandardMaterial({
           map: sheet.texture,
@@ -437,13 +438,13 @@ export default function PressScene({ className = "" }: { className?: string }) {
           new THREE.MeshPhysicalMaterial({ color: BRAND.accent, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 }),
         );
         inkRoller.position.copy(nNip).multiplyScalar(ROLLER_R + 0.012);
-        const chromeRoller = new THREE.Mesh(rollerGeo, new THREE.MeshStandardMaterial({ color: 0xd6dad8, metalness: 1, roughness: 0.16 }));
+        const chromeRoller = new THREE.Mesh(rollerGeo, new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerChrome, metalness: 1, roughness: 0.16 }));
         chromeRoller.position.copy(nNip).multiplyScalar(-(ROLLER_R + 0.012));
         press.add(inkRoller, chromeRoller);
 
         // machined shafts and hubs
-        const steel = new THREE.MeshStandardMaterial({ color: 0x9aa39e, metalness: 1, roughness: 0.3 });
-        const graphite = new THREE.MeshStandardMaterial({ color: 0x18201b, metalness: 0.6, roughness: 0.42 });
+        const steel = new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerSteel, metalness: 1, roughness: 0.3 });
+        const graphite = new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerGraphite, metalness: 0.6, roughness: 0.42 });
         const shaftGeo = new THREE.CylinderGeometry(0.11, 0.11, ROLLER_LEN + 1.0, 32).rotateZ(Math.PI / 2);
         const hubGeo = new THREE.CylinderGeometry(ROLLER_R * 0.62, ROLLER_R * 0.62, 0.06, 64).rotateZ(Math.PI / 2);
         for (const r of [inkRoller, chromeRoller]) {
@@ -476,7 +477,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
         const glow = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: glowTexture(),
-            color: 0xff8a2a,
+            color: THEME_HEX.secondaryGlow,
             transparent: true,
             opacity: 0.07,
             blending: THREE.AdditiveBlending,
@@ -500,7 +501,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
         const flecks = new THREE.Points(
           fleckGeo,
           new THREE.PointsMaterial({
-            color: 0xf7e6d2,
+            color: THEME_HEX.creamFleck,
             size: 0.045,
             transparent: true,
             opacity: 0.45,

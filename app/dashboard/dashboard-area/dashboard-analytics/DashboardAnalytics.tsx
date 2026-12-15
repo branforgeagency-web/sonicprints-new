@@ -30,7 +30,7 @@ function WeeklySales() {
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`-mb-px cursor-pointer border-b-2 px-4 py-2.5 text-sm font-medium capitalize transition-colors ${
-              tab === t ? "border-[#bd5501] text-[#bd5501]" : "border-transparent text-[var(--d-muted)] hover:text-[var(--d-text)]"
+              tab === t ? "border-accent text-accent" : "border-transparent text-[var(--d-muted)] hover:text-[var(--d-text)]"
             }`}
           >
             {t}
@@ -60,7 +60,7 @@ function WeeklySales() {
                 <div className="relative flex flex-1 items-end justify-center pb-0">
                   <div
                     key={tab}
-                    className="dash-bar relative w-full max-w-[44px] cursor-pointer rounded-t-lg bg-gradient-to-t from-[#bd5501] to-[#e9a23b] transition-opacity group-hover:opacity-85"
+                    className="dash-bar relative w-full max-w-[44px] cursor-pointer rounded-t-lg bg-gradient-to-t from-accent to-[var(--d-amber)] transition-opacity group-hover:opacity-85"
                     style={{ height: `${(values[i]! / max) * 100}%`, animationDelay: `${i * 60}ms` }}
                   >
                     <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-md bg-[var(--d-text)] px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-[var(--d-bg)] opacity-0 transition-opacity group-hover:opacity-100">
@@ -159,16 +159,16 @@ function BestSellers() {
 /* ------------------------------------------------------------------ */
 
 const COUNT_CARDS: { label: string; value: number; icon: IconName; tone: string; extra?: string }[] = [
-  { label: "Total Order", value: ORDER_COUNTS.total, icon: "cart", tone: "bg-[#bd5501]" },
+  { label: "Total Order", value: ORDER_COUNTS.total, icon: "cart", tone: "bg-accent" },
   {
     label: "Orders Pending",
     value: ORDER_COUNTS.pending,
     icon: "refresh",
-    tone: "bg-[#d9731a]",
+    tone: "bg-[var(--d-warm)]",
     extra: `(${inr(ORDER_COUNTS.pendingAmount)})`,
   },
-  { label: "Orders Processing", value: ORDER_COUNTS.processing, icon: "truck", tone: "bg-[#0f6b3e]" },
-  { label: "Orders Delivered", value: ORDER_COUNTS.delivered, icon: "check", tone: "bg-[#3f8f6b]" },
+  { label: "Orders Processing", value: ORDER_COUNTS.processing, icon: "truck", tone: "bg-[var(--d-success)]" },
+  { label: "Orders Delivered", value: ORDER_COUNTS.delivered, icon: "check", tone: "bg-[var(--d-success-light)]" },
 ];
 
 export default function DashboardAnalytics() {
@@ -203,7 +203,7 @@ export default function DashboardAnalytics() {
             </span>
             <div className="min-w-0">
               <p className="text-sm text-[var(--d-muted)]">
-                {c.label} {c.extra && <span className="font-semibold text-[#bd5501]">{c.extra}</span>}
+                {c.label} {c.extra && <span className="font-semibold text-accent">{c.extra}</span>}
               </p>
               <p className="mt-0.5 text-[28px] leading-tight font-extrabold text-[var(--d-text)] tabular-nums">{c.value}</p>
             </div>

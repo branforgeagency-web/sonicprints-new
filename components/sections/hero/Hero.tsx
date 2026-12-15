@@ -26,7 +26,7 @@ export default function Hero() {
       <PressScene />
       <div
         aria-hidden="true"
-        className="hero-scrim pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,20,8,0.95)_25%,transparent_65%)] md:bg-[radial-gradient(ellipse_at_left,rgba(0,20,8,0.85),transparent_60%)]"
+        className="hero-scrim pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-ink)_95%,transparent)_25%,transparent_65%)] md:bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-ink)_85%,transparent),transparent_60%)]"
       />
       <div className="hero-copy absolute inset-0">
         <HeroCopy />

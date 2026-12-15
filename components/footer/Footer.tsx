@@ -180,7 +180,7 @@ export default function Footer() {
         <div
           ref={markRef}
           aria-hidden="true"
-          className={`mt-[clamp(12px,3vh,32px)] overflow-hidden select-none [mask-image:linear-gradient(to_bottom,#000_15%,rgba(0,0,0,0.35)_55%,transparent_88%)] ${GUTTER}`}
+          className={`mt-[clamp(12px,3vh,32px)] overflow-hidden select-none [mask-image:linear-gradient(to_bottom,var(--brand-black)_15%,color-mix(in_srgb,var(--brand-black)_35%,transparent)_55%,transparent_88%)] ${GUTTER}`}
         >
           <div ref={markTextRef} className="flex w-max text-[14.2vw] leading-[0.78] font-extrabold tracking-[-0.06em] text-cream/70">
             {WORDMARK.split("").map((ch, i) =>

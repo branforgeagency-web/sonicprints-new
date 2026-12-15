@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { glslColor, THEME_COLORS } from "@/theme";
 import { BRAND, mountStage } from "./stage";
 import { FONT } from "./textures";
 
@@ -100,7 +101,7 @@ void main() {
   if (r > 0.5) discard;
   float core = smoothstep(0.5, 0.0, r);
   vec3 col = mix(uAccent, uCream, step(0.78, vMix));
-  col = mix(col, vec3(1.0, 0.82, 0.6), vEnergy * 0.5);
+  col = mix(col, ${glslColor(THEME_COLORS.secondaryEnergy)}, vEnergy * 0.5);
   gl_FragColor = vec4(col, core * (0.8 + vEnergy * 0.2));
   #include <colorspace_fragment>
 }
@@ -114,7 +115,7 @@ function sampleGlyph(draw: Draw, count: number) {
   const c = document.createElement("canvas");
   c.width = c.height = SAMPLE;
   const ctx = c.getContext("2d", { willReadFrequently: true })!;
-  ctx.fillStyle = ctx.strokeStyle = "#fff";
+  ctx.fillStyle = ctx.strokeStyle = THEME_COLORS.white;
   draw(ctx, SAMPLE);
   const data = ctx.getImageData(0, 0, SAMPLE, SAMPLE).data;
   const filled: number[] = [];

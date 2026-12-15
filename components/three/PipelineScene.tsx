@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { THEME_HEX } from "@/theme";
 import { BRAND, disposeTree, mountStage } from "./stage";
 
 /* ------------------------------------------------------------------ */
@@ -46,8 +47,8 @@ export default function PipelineScene({ progressRef, stages, className = "" }: P
       ({ scene, camera, pointer }) => {
         scene.fog = new THREE.FogExp2(BRAND.ink, 0.045);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-        const key = new THREE.DirectionalLight(0xffffff, 1.6);
+        scene.add(new THREE.AmbientLight(THEME_HEX.white, 0.35));
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 1.6);
         key.position.set(3, 8, 6);
         scene.add(key);
 
@@ -88,7 +89,7 @@ export default function PipelineScene({ progressRef, stages, className = "" }: P
           g.position.copy(p);
           const core = new THREE.Mesh(
             nodeGeo,
-            new THREE.MeshStandardMaterial({ color: 0x0c2a17, emissive: BRAND.accent, emissiveIntensity: 0, roughness: 0.35, metalness: 0.2, flatShading: true }),
+            new THREE.MeshStandardMaterial({ color: THEME_HEX.primaryNode, emissive: BRAND.accent, emissiveIntensity: 0, roughness: 0.35, metalness: 0.2, flatShading: true }),
           );
           const wire = new THREE.Mesh(wireGeo, new THREE.MeshBasicMaterial({ color: BRAND.cream, wireframe: true, transparent: true, opacity: 0.18 }));
           const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: BRAND.accent, transparent: true, opacity: 0 }));
@@ -99,7 +100,7 @@ export default function PipelineScene({ progressRef, stages, className = "" }: P
 
         /* the job travelling the line */
         const job = new THREE.Group();
-        const jobCore = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffd2a6 }));
+        const jobCore = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 16), new THREE.MeshBasicMaterial({ color: THEME_HEX.secondaryBlush }));
         const halo = new THREE.Mesh(
           new THREE.SphereGeometry(0.5, 32, 16),
           new THREE.MeshBasicMaterial({ color: BRAND.accent, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -136,7 +137,7 @@ export default function PipelineScene({ progressRef, stages, className = "" }: P
         scene.add(stars);
 
         /* floor grid for depth */
-        const grid = new THREE.GridHelper(120, 120, BRAND.accent, 0x0d3a1f);
+        const grid = new THREE.GridHelper(120, 120, BRAND.accent, THEME_HEX.primaryGrid);
         grid.position.set(0, -3.2, -stages * 3);
         const gridMat = grid.material as THREE.Material;
         gridMat.transparent = true;

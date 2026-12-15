@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { BRAND_CARD_THEMES, THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -21,11 +22,7 @@ export interface StackCard {
 }
 
 /** Card colours rotate through the brand palette: ink, cream, accent. */
-const PALETTE = [
-  { background: "#001408", color: "#f7f4ee" },
-  { background: "#f7f4ee", color: "#001408" },
-  { background: "#bd5501", color: "#f7f4ee" },
-];
+const PALETTE = BRAND_CARD_THEMES;
 
 export const CARDS: StackCard[] = CATEGORIES.map((c, i) => ({
   number: c.number,
@@ -40,7 +37,7 @@ export const CARDS: StackCard[] = CATEGORIES.map((c, i) => ({
 const HERO = {
   lines: ["Print", "Without", "Limits"],
   subtitle: `${CATEGORIES.length} categories, ${PRODUCTS.length}+ products — everything your brand needs, printed on anything you need.`,
-  background: "#bd5501",
+  background: THEME_COLORS.secondary,
 };
 
 /* ------------------------------------------------------------------ */
@@ -336,7 +333,7 @@ export default function StackedCards() {
         <nav
           aria-label="Card navigation"
           className="absolute top-1/2 right-3 z-[60] flex -translate-y-1/2 flex-col items-center gap-2 transition-colors duration-500 sm:right-5 md:right-8"
-          style={{ color: step === 0 ? "#f7f4ee" : CARDS[step - 1].color }}
+          style={{ color: step === 0 ? THEME_COLORS.cream : CARDS[step - 1].color }}
         >
           <RailButton
             icon="first"

@@ -8,15 +8,12 @@ import { CtaBand, Reveal } from "@/components/ui";
 import type { Kit } from "@/lib/kits";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { whatsappLink } from "@/lib/site";
+import { BRAND_CARD_THEMES } from "@/theme";
 
 const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 /** Auto-advance until the visitor interacts. */
 const AUTO_MS = 4500;
-const THEMES = [
-  { background: "#001408", color: "#f7f4ee" },
-  { background: "#f7f4ee", color: "#001408" },
-  { background: "#bd5501", color: "#f7f4ee" },
-];
+const THEMES = BRAND_CARD_THEMES;
 
 /** The catalogue categories as ring cards: name, description and a few of their products. */
 const RING: (Kit & { count: number })[] = CATEGORIES.map((c, i) => ({
@@ -69,7 +66,7 @@ export default function Kits() {
         className="relative h-svh min-h-[640px] overflow-hidden bg-ink text-cream"
       >
         <KitRingScene kits={RING} label="CATEGORY" activeRef={activeRef} onSelect={select} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,20,8,0.9),transparent_45%)] md:bg-[radial-gradient(ellipse_at_left,rgba(0,20,8,0.9),transparent_60%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-ink)_90%,transparent),transparent_45%)] md:bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-ink)_90%,transparent),transparent_60%)]" />
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between site-gutter pt-28 pb-[clamp(20px,5vh,64px)] md:pt-36">
           <div>

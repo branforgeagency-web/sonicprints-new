@@ -1,5 +1,7 @@
 /* Demo data for the dashboard UI — replace with API calls once a backend exists. */
 
+import { THEME_COLORS } from "@/theme";
+
 export type OrderStatus = "Pending" | "Processing" | "Delivered";
 
 export interface Order {
@@ -33,11 +35,11 @@ export interface Customer {
 }
 
 export const STATS = [
-  { label: "Today Orders", value: 18450, icon: "layers", tone: "bg-[#bd5501]" },
-  { label: "Yesterday Orders", value: 26300, icon: "layers", tone: "bg-[#d9731a]" },
-  { label: "This Month", value: 312800, icon: "cart", tone: "bg-[#0f6b3e]" },
-  { label: "Last Month", value: 287450, icon: "card", tone: "bg-[#1d4a33]" },
-  { label: "All-Time Sales", value: 5854623.34, icon: "card", tone: "bg-[#001408] ring-1 ring-[#bd5501]/60" },
+  { label: "Today Orders", value: 18450, icon: "layers", tone: "bg-accent" },
+  { label: "Yesterday Orders", value: 26300, icon: "layers", tone: "bg-[var(--d-warm)]" },
+  { label: "This Month", value: 312800, icon: "cart", tone: "bg-[var(--d-success)]" },
+  { label: "Last Month", value: 287450, icon: "card", tone: "bg-[var(--d-deep-green)]" },
+  { label: "All-Time Sales", value: 5854623.34, icon: "card", tone: "bg-ink ring-1 ring-accent/60" },
 ] as const;
 
 export const ORDER_COUNTS = {
@@ -59,12 +61,12 @@ export const WEEK = [
 ];
 
 export const BEST_SELLERS = [
-  { name: "Business Cards", units: 4200, color: "#bd5501" },
-  { name: "Custom Mugs", units: 1850, color: "#0f6b3e" },
-  { name: "Printed T-Shirts", units: 1420, color: "#e9a23b" },
-  { name: "Packaging Boxes", units: 960, color: "#3f8f6b" },
-  { name: "Roll-up Banners", units: 540, color: "#8a3d00" },
-  { name: "Tote Bags", units: 410, color: "#9fb8a8" },
+  { name: "Business Cards", units: 4200, color: THEME_COLORS.secondary },
+  { name: "Custom Mugs", units: 1850, color: THEME_COLORS.statusSuccess },
+  { name: "Printed T-Shirts", units: 1420, color: THEME_COLORS.secondaryAmber },
+  { name: "Packaging Boxes", units: 960, color: THEME_COLORS.statusSuccessLight },
+  { name: "Roll-up Banners", units: 540, color: THEME_COLORS.secondaryDeep },
+  { name: "Tote Bags", units: 410, color: THEME_COLORS.statusSuccessMuted },
 ];
 
 const BASE_ORDERS: Order[] = [

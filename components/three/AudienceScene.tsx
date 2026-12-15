@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { roundedCard } from "./card";
 import { PAINT } from "./painters";
 import { BRAND, disposeTree, mountStage } from "./stage";
@@ -21,23 +22,23 @@ const SWITCH_RATE = 0.75; // how fast the formation follows the selected mode
 const FLOW = 0.022; // production-line speed (loops per second)
 const KNOT_SCALE = 0.98;
 
-const PALETTE = [BRAND.ink, BRAND.ink, BRAND.accent, BRAND.accent, BRAND.cream, 0xe0a46a];
+const PALETTE = [BRAND.ink, BRAND.ink, BRAND.accent, BRAND.accent, BRAND.cream, THEME_HEX.secondaryGold];
 
 /** The one-off piece revealed for individuals. */
 const yourDesign: Painter = (ctx, w, h) => {
-  ctx.fillStyle = "#f7f4ee";
+  ctx.fillStyle = THEME_COLORS.cream;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#bd5501";
+  ctx.fillStyle = THEME_COLORS.secondary;
   ctx.beginPath();
   ctx.arc(w * 0.82, h * 0.3, h * 0.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#001408";
+  ctx.fillStyle = THEME_COLORS.primary;
   ctx.font = `900 ${h * 0.24}px ${FONT}`;
   ctx.fillText("YOUR", w * 0.07, h * 0.42);
-  ctx.fillStyle = "#bd5501";
+  ctx.fillStyle = THEME_COLORS.secondary;
   ctx.fillText("DESIGN.", w * 0.07, h * 0.66);
-  ctx.fillStyle = "#001408";
+  ctx.fillStyle = THEME_COLORS.primary;
   ctx.font = `700 ${h * 0.065}px ${FONT}`;
   ctx.fillText("ANY PRODUCT  ·  QTY 1", w * 0.075, h * 0.84);
   ctx.fillRect(w * 0.075, h * 0.89, w * 0.86, h * 0.012);
@@ -81,7 +82,7 @@ export default function AudienceScene({ mode, className = "" }: Props) {
         const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         scene.environment = envTex;
         pmrem.dispose();
-        const key = new THREE.DirectionalLight(0xffffff, 1.2);
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 1.2);
         key.position.set(-3, 4, 6);
         scene.add(key);
 
@@ -139,8 +140,8 @@ export default function AudienceScene({ mode, className = "" }: Props) {
           c.width = c.height = 128;
           const ctx = c.getContext("2d")!;
           const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-          g.addColorStop(0, "rgba(0,20,8,0.22)");
-          g.addColorStop(1, "rgba(0,20,8,0)");
+          g.addColorStop(0, withAlpha(THEME_COLORS.ink, 0.22));
+          g.addColorStop(1, withAlpha(THEME_COLORS.ink, 0));
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, 128, 128);
           return new THREE.CanvasTexture(c);

@@ -129,7 +129,7 @@ export default function HowItWorks() {
       >
         <div className="sticky top-0 h-svh w-full overflow-hidden">
           <PipelineScene progressRef={progressRef} stages={STAGES.length} />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_left,rgba(0,20,8,0.85),transparent_65%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-ink)_85%,transparent),transparent_65%)]" />
 
           {/* Intro */}
           <div
@@ -228,7 +228,7 @@ export default function HowItWorks() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2">
             {PROMISES.map((p, i) => (
               <Reveal key={p.title} delay={i * 90}>
-                <div className="group relative h-full overflow-hidden rounded-[28px] border border-ink/10 bg-white p-7 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,20,8,0.45)] sm:p-9">
+                <div className="group relative h-full overflow-hidden rounded-[28px] border border-ink/10 bg-white p-7 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_color-mix(in_srgb,var(--brand-ink)_45%,transparent)] sm:p-9">
                   <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-700 ${EASE} group-hover:scale-x-100`} />
                   <span className="font-mono text-xs text-accent">{pad2(i + 1)}</span>
                   <h3 className="mt-6 text-2xl font-bold tracking-[-0.03em] sm:text-3xl">{p.title}</h3>

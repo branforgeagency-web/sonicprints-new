@@ -1,3 +1,5 @@
+import { BRAND_CARD_THEMES } from "@/theme";
+
 /* ------------------------------------------------------------------ */
 /* The 12 SonicPrints kits — single source for the home cards,         */
 /* the /catalogue page and the quote form.                                  */
@@ -14,11 +16,7 @@ export interface Kit {
   color: string;
 }
 
-const THEMES = [
-  { background: "#001408", color: "#f7f4ee" },
-  { background: "#f7f4ee", color: "#001408" },
-  { background: "#bd5501", color: "#f7f4ee" },
-];
+const THEMES = BRAND_CARD_THEMES;
 
 const RAW: Omit<Kit, "number" | "background" | "color">[] = [
   {

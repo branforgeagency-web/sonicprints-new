@@ -60,7 +60,7 @@ export default function Dashboard() {
           <p className="mt-2 text-sm text-[var(--d-muted)]">Use Staff Login on the site to open the dashboard.</p>
           <Link
             href="/"
-            className="mt-6 inline-flex cursor-pointer rounded-full bg-[#bd5501] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a34900]"
+            className="mt-6 inline-flex cursor-pointer rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--d-accent-hover)]"
           >
             Back to site
           </Link>
@@ -84,7 +84,7 @@ export default function Dashboard() {
                 <div>
                   <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.02em]">{TITLES[view]}</h1>
                 </div>
-                <span className="rounded-full bg-[#bd5501]/12 px-3 py-1 text-xs font-semibold text-[#bd5501] capitalize">
+                <span className="rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold text-accent capitalize">
                   {session.role}
                 </span>
               </div>  

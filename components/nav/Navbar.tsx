@@ -133,8 +133,8 @@ export default function Navbar() {
         aria-label="Main"
         className={`relative z-50 mx-auto flex max-w-6xl animate-[nav-drop_0.9s_cubic-bezier(0.22,1,0.36,1)_both] items-center justify-between gap-3 rounded-full border border-white/70 bg-cream/80 px-3 ring-1 ring-ink/[0.06] backdrop-blur-xl transition-[padding,box-shadow] duration-500 motion-reduce:animate-none sm:px-4 md:grid md:grid-cols-[1fr_auto_1fr] ${
           scrolled
-            ? "py-1.5 shadow-[0_14px_40px_-18px_rgba(0,20,8,0.45)]"
-            : "py-2 shadow-[0_8px_30px_-22px_rgba(0,20,8,0.35)]"
+            ? "py-1.5 shadow-[0_14px_40px_-18px_color-mix(in_srgb,var(--brand-ink)_45%,transparent)]"
+            : "py-2 shadow-[0_8px_30px_-22px_color-mix(in_srgb,var(--brand-ink)_35%,transparent)]"
         }`}
       >
         {/* Logo — full mark and wordmark */}
