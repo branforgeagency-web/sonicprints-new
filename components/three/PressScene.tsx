@@ -416,7 +416,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
               /* glsl */ `#include <emissivemap_fragment>
               // a thin glint of wet ink right where the sheet leaves the rollers
               float wet = exp(-pow((vS - uNip - 0.42) / 0.07, 2.0));
-              totalEmissiveRadiance += uInkLine * wet * 0.35 * (gl_FrontFacing ? 1.0 : 0.0);`,
+              totalEmissiveRadiance += uInkLine * wet * 0.18 * (gl_FrontFacing ? 1.0 : 0.0);`,
             );
         };
         const paper = new THREE.Mesh(web.geo, paperMat);
@@ -478,7 +478,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
             map: glowTexture(),
             color: 0xff8a2a,
             transparent: true,
-            opacity: 0.14,
+            opacity: 0.07,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           }),
@@ -510,7 +510,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
         scene.add(flecks);
 
         /* post-processing: gentle bloom (only real highlights), ink trail, grain, dissolve */
-        const fx = createHeroFx(renderer, scene, camera, { bloom: window.innerWidth >= 640, bloomStrength: 0.22, bloomThreshold: 1.35 });
+        const fx = createHeroFx(renderer, scene, camera, { bloom: window.innerWidth >= 640, bloomStrength: 0.12, bloomThreshold: 1.45 });
 
         /* camera rig: opening shot → hovering over the fresh print */
         const camFrom = new THREE.Vector3();

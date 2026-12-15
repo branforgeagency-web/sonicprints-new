@@ -131,7 +131,7 @@ void main() {
   );
 
   // wet ink sheen where the cursor has been
-  col += vec3(1.0, 0.42, 0.08) * tr.z * 0.05;
+  col += vec3(1.0, 0.42, 0.08) * tr.z * 0.03;
 
   // vignette + grain (display space)
   float v = smoothstep(1.25, 0.35, length(c * vec2(1.05, 1.25)));

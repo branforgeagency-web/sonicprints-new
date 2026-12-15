@@ -44,7 +44,10 @@ const CurvedLoop = ({
   const [offset, setOffset] = useState(0);
   const uid = useId();
   const pathId = `curve-${uid}`;
-  const pathD = `M-100,${baseline} Q500,${baseline + curveAmount} 1540,${baseline}`;
+  const pathD =
+    curveAmount === 0
+      ? `M-200,${baseline} L2200,${baseline}`
+      : `M-100,${baseline} Q500,${baseline + curveAmount} 1540,${baseline}`;
 
   const dragRef = useRef(false);
   const [dragging, setDragging] = useState(false);
@@ -54,14 +57,18 @@ const CurvedLoop = ({
 
   const textLength = spacing;
   const totalText = textLength
-    ? Array(Math.ceil(1800 / textLength) + 2)
+    ? Array(Math.ceil(2600 / textLength) + 3)
         .fill(text)
         .join("")
     : text;
   const ready = spacing > 0;
 
   useEffect(() => {
-    if (measureRef.current) setSpacing(measureRef.current.getComputedTextLength());
+    const measure = () => {
+      if (measureRef.current) setSpacing(measureRef.current.getComputedTextLength());
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
   }, [text, className]);
 
   useEffect(() => {
@@ -153,7 +160,13 @@ const CurvedLoop = ({
       onPointerLeave={endDrag}
     >
       <svg className="curved-loop-svg" viewBox={`0 0 1440 ${stripHeight}`} style={{ aspectRatio: `1440 / ${stripHeight}` }}>
-        <text ref={measureRef} xmlSpace="preserve" style={{ visibility: "hidden", opacity: 0, pointerEvents: "none" }}>
+        <text
+          ref={measureRef}
+          fontWeight="bold"
+          xmlSpace="preserve"
+          className={className}
+          style={{ visibility: "hidden", opacity: 0, pointerEvents: "none" }}
+        >
           {text}
         </text>
         <defs>
