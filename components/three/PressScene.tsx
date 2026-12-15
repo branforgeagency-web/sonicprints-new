@@ -19,9 +19,8 @@ import { FONT, labelTexture, type Painter } from "./textures";
 
 const PAPER_W = 3.0; // across the web
 const TILE = 12; // world length of one repeat of the print artwork (4096px at 1024px / 3 units)
-const SPEED = 0.42; // web speed, units per second
-const ROLLER_R = 0.55;
-const ROLLER_LEN = 3.5;
+const SPEED = 0.24; // calm, readable web feed speed (units per second)
+const ROLLER_R = 0.24;
 const SEG_L = 520;
 const SEG_W = 40;
 
@@ -29,19 +28,20 @@ const PAPER = THEME_COLORS.cream;
 const INK = THEME_COLORS.primary;
 const ACCENT = THEME_COLORS.secondary;
 
-/* the web's route: from high behind, down through the nip at the origin, out toward the viewer */
+/* the web's route: from inside the printer chassis, out the front slot, curving gracefully toward the viewer */
+const SLOT_EXIT = new THREE.Vector3(0, -0.1, 1.18);
 const ROUTE = [
-  [0, 8.5, -5.2],
-  [0, 4.6, -2.6],
-  [0, 1.6, -0.45],
-  [0, 0, 0],
-  [0, -1.3, 0.38],
-  [0, -2.35, 1.55],
-  [0, -2.7, 3.3],
-  [0, -2.45, 5.2],
-  [0, -2.85, 7.2],
-  [0, -2.6, 9.6],
-  [0, -2.9, 12],
+  [0, 0.25, -1.0],
+  [0, 0.02, 0.2],
+  [0, -0.1, 1.18],
+  [0, -0.32, 2.05],
+  [0, -0.88, 2.95],
+  [0, -1.52, 3.75],
+  [0, -1.42, 4.45],
+  [0, -2.15, 5.8],
+  [0, -2.55, 7.6],
+  [0, -2.65, 9.8],
+  [0, -2.85, 12.2],
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -180,33 +180,25 @@ const printSheet: Painter = (ctx, w, h) => {
       ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.75);
       ctx.font = `500 22px ${FONT}`;
       ctx.fillText("12 READY-MADE KITS  ·  QUOTE IN 2 WORKING HOURS", mx + 56, y + ih - 46);
-    } else {
-      /* product labels + sticker sheet */
-      const items = ["CARDS", "MUGS", "TEES", "BOXES", "BANNERS", "TOTES"];
-      const cols = 3;
-      const cell = iw / cols;
-      items.forEach((label, k) => {
-        const cx = mx + (k % cols) * cell + cell / 2;
-        const cy = y + 170 + Math.floor(k / cols) * 300;
-        ctx.fillStyle = k % 2 ? INK : ACCENT;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 108, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = withAlpha(THEME_COLORS.ink, 0.3);
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, 122, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = PAPER;
-        ctx.textAlign = "center";
-        ctx.font = `900 64px ${FONT}`;
-        ctx.fillText("SP", cx, cy + 10);
-        ctx.font = `700 18px ${FONT}`;
-        ctx.fillText(label, cx, cy + 48);
-        ctx.textAlign = "left";
-      });
-      wordmark(ctx, mx + iw / 2, y + ih - 40, 54, INK, "center");
+    } else if (i === 3) {
+      /* clean cream sheet with centered burnt-orange PRINT YOUR BRAND banner (first out of the slot) */
+      ctx.fillStyle = ACCENT;
+      const bw = iw * 0.84;
+      const bh = 230;
+      const bx = mx + (iw - bw) / 2;
+      const by = y + ih * 0.36;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = PAPER;
+      ctx.font = `800 58px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("PRINT YOUR BRAND", mx + iw / 2, by + bh / 2 + 2);
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.55);
+      ctx.font = `500 22px ${FONT}`;
+      ctx.fillText("CUSTOM PRINTING  ·  12 READY-MADE KITS", mx + iw / 2, by + bh + 72);
+      wordmark(ctx, mx + iw / 2, y + ih - 52, 54, INK, "center");
+      ctx.textAlign = "left";
     }
     ctx.restore();
   }
@@ -254,11 +246,11 @@ function buildWeb(curve: THREE.CatmullRomCurve3) {
   geo.setIndex(idx);
   geo.computeBoundingSphere();
 
-  // arc length of the nip (closest sample to the origin)
+  // arc length of the slot exit (closest sample to SLOT_EXIT)
   let nip = 0;
   let best = Infinity;
   pts.forEach((p, i) => {
-    const d = p.lengthSq();
+    const d = p.distanceToSquared(SLOT_EXIT);
     if (d < best) {
       best = d;
       nip = (i / SEG_L) * length;
@@ -375,11 +367,11 @@ export default function PressScene({ className = "" }: { className?: string }) {
               vS = s;
               float down = smoothstep(uNip + 0.6, uNip + 4.5, s);
               float up = 1.0 - smoothstep(uNip - 4.0, uNip - 0.8, s);
-              float amp = (0.085 * down + 0.05 * up) * uFlutter;
+              float amp = (0.06 * down + 0.035 * up) * uFlutter;
               float across = uv.x - 0.5;
-              float d = sin(s * 1.25 - uTime * 1.7 + across * 1.6) * amp
-                      + sin(s * 0.55 - uTime * 0.8) * amp * 0.7
-                      + across * across * 0.18 * down * uFlutter;
+              float d = sin(s * 1.2 - uTime * 1.05 + across * 1.4) * amp
+                      + sin(s * 0.5 - uTime * 0.5) * amp * 0.65
+                      + across * across * 0.14 * down * uFlutter;
               // the cursor presses a soft dent into the sheet
               vec3 q = position - uPointer;
               d -= exp(-dot(q, q) / 0.55) * 0.42 * uPush;
@@ -415,77 +407,140 @@ export default function PressScene({ className = "" }: { className?: string }) {
             .replace(
               "#include <emissivemap_fragment>",
               /* glsl */ `#include <emissivemap_fragment>
-              // a thin glint of wet ink right where the sheet leaves the rollers
-              float wet = exp(-pow((vS - uNip - 0.42) / 0.07, 2.0));
-              totalEmissiveRadiance += uInkLine * wet * 0.18 * (gl_FrontFacing ? 1.0 : 0.0);`,
+              // a thin glint of wet ink right where the sheet leaves the printer slot
+              float wet = exp(-pow((vS - uNip - 0.14) / 0.06, 2.0));
+              totalEmissiveRadiance += uInkLine * wet * 0.22 * (gl_FrontFacing ? 1.0 : 0.0);`,
             );
         };
         const paper = new THREE.Mesh(web.geo, paperMat);
         paper.frustumCulled = false;
         world.add(paper);
 
-        /* rollers sit either side of the web at the nip, perpendicular to its travel */
-        const tNip = curve.getTangentAt(curve.getUtoTmapping(web.nip / web.length, 0)).normalize();
-        const nNip = new THREE.Vector3().crossVectors(tNip, new THREE.Vector3(1, 0, 0)).normalize();
+        /* sleek charcoal-and-orange desktop/studio printer chassis around the output slot */
         const press = new THREE.Group();
         world.add(press);
 
-        const rollerGeo = new THREE.CylinderGeometry(ROLLER_R, ROLLER_R, ROLLER_LEN, 96, 1);
+        const chassisMat = new THREE.MeshPhysicalMaterial({
+          color: THEME_HEX.rollerGraphite,
+          roughness: 0.42,
+          metalness: 0.25,
+          clearcoat: 0.24,
+          clearcoatRoughness: 0.35,
+        });
+        const orangeGlossMat = new THREE.MeshPhysicalMaterial({
+          color: BRAND.accent,
+          roughness: 0.18,
+          metalness: 0.12,
+          clearcoat: 0.92,
+          clearcoatRoughness: 0.08,
+        });
+        const darkCavityMat = new THREE.MeshStandardMaterial({
+          color: THEME_HEX.primary,
+          roughness: 0.85,
+          metalness: 0.05,
+        });
+        const ledMat = new THREE.MeshStandardMaterial({
+          color: THEME_HEX.secondaryPeach,
+          emissive: THEME_HEX.secondaryGlow,
+          emissiveIntensity: 1.55,
+          roughness: 0.2,
+        });
+
+        // Main rounded printer body (upper shell + lower base, leaving front output slot open)
+        const upperShell = new THREE.Mesh(new RoundedBoxGeometry(3.88, 0.94, 2.38, 6, 0.28), chassisMat);
+        upperShell.position.set(0, 0.48, 0.02);
+        press.add(upperShell);
+
+        const lowerBase = new THREE.Mesh(new RoundedBoxGeometry(3.82, 0.44, 2.28, 5, 0.18), chassisMat);
+        lowerBase.position.set(0, -0.44, 0.02);
+        press.add(lowerBase);
+
+        const rearWall = new THREE.Mesh(new RoundedBoxGeometry(3.72, 0.65, 1.35, 4, 0.16), chassisMat);
+        rearWall.position.set(0, -0.05, -0.46);
+        press.add(rearWall);
+
+        // Recessed black paper-output slot cavity
+        const slotCavity = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.28, 0.55), darkCavityMat);
+        slotCavity.position.set(0, -0.1, 0.96);
+        press.add(slotCavity);
+
+        // Sleek horizontal glowing orange LED bar right above the output slot
+        const ledBar = new THREE.Mesh(new RoundedBoxGeometry(3.04, 0.036, 0.05, 3, 0.015), ledMat);
+        ledBar.position.set(0, 0.06, 1.19);
+        press.add(ledBar);
+
+        // Top recessed dark tray bezel + glossy burnt-orange raised top dome
+        const topBezel = new THREE.Mesh(new RoundedBoxGeometry(2.44, 0.12, 1.24, 4, 0.05), darkCavityMat);
+        topBezel.position.set(0, 0.92, -0.02);
+        press.add(topBezel);
+
+        const topDome = new THREE.Mesh(new RoundedBoxGeometry(2.22, 0.26, 0.98, 5, 0.11), orangeGlossMat);
+        topDome.position.set(0, 1.0, -0.02);
+        press.add(topDome);
+
+        // Glossy burnt-orange wraparound side accents + beveled hexagonal dark end-caps
+        const hexShape = new THREE.Shape();
+        const hw = 0.72;
+        const hh = 0.46;
+        const ch = 0.22;
+        hexShape.moveTo(-hw + ch, -hh);
+        hexShape.lineTo(hw - ch, -hh);
+        hexShape.lineTo(hw, -hh + ch);
+        hexShape.lineTo(hw, hh - ch);
+        hexShape.lineTo(hw - ch, hh);
+        hexShape.lineTo(-hw + ch, hh);
+        hexShape.lineTo(-hw, hh - ch);
+        hexShape.lineTo(-hw, -hh + ch);
+        hexShape.closePath();
+        const endCapGeo = new THREE.ExtrudeGeometry(hexShape, {
+          depth: 0.12,
+          bevelEnabled: true,
+          bevelThickness: 0.035,
+          bevelSize: 0.035,
+          bevelSegments: 3,
+        });
+        endCapGeo.center();
+        endCapGeo.rotateY(Math.PI / 2);
+
+        for (const side of [-1, 1] as const) {
+          const shoulder = new THREE.Mesh(new RoundedBoxGeometry(0.32, 1.04, 1.72, 5, 0.14), orangeGlossMat);
+          shoulder.position.set(side * 1.84, -0.04, 0.04);
+          press.add(shoulder);
+
+          const frontLip = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.42, 0.26, 4, 0.1), orangeGlossMat);
+          frontLip.position.set(side * 1.72, -0.22, 1.06);
+          press.add(frontLip);
+
+          const endCap = new THREE.Mesh(endCapGeo, chassisMat);
+          endCap.position.set(side * 2.02, -0.04, 0.04);
+          press.add(endCap);
+        }
+
+        // Internal spinning rollers tucked neatly inside the output slot
+        const rollerGeo = new THREE.CylinderGeometry(0.24, 0.24, 3.06, 48, 1);
         rollerGeo.rotateZ(Math.PI / 2);
-        // the ink roller prints the face of the sheet you see, so it sits on the front (+n) side
-        const inkRoller = new THREE.Mesh(
+        const inkRoller = new THREE.Mesh(rollerGeo, orangeGlossMat);
+        inkRoller.position.set(0, 0.14, 0.72);
+        const chromeRoller = new THREE.Mesh(
           rollerGeo,
-          new THREE.MeshPhysicalMaterial({ color: BRAND.accent, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 }),
+          new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerChrome, metalness: 1, roughness: 0.18 }),
         );
-        inkRoller.position.copy(nNip).multiplyScalar(ROLLER_R + 0.012);
-        const chromeRoller = new THREE.Mesh(rollerGeo, new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerChrome, metalness: 1, roughness: 0.16 }));
-        chromeRoller.position.copy(nNip).multiplyScalar(-(ROLLER_R + 0.012));
+        chromeRoller.position.set(0, -0.34, 0.72);
         press.add(inkRoller, chromeRoller);
 
-        // machined shafts and hubs
-        const steel = new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerSteel, metalness: 1, roughness: 0.3 });
-        const graphite = new THREE.MeshStandardMaterial({ color: THEME_HEX.rollerGraphite, metalness: 0.6, roughness: 0.42 });
-        const shaftGeo = new THREE.CylinderGeometry(0.11, 0.11, ROLLER_LEN + 1.0, 32).rotateZ(Math.PI / 2);
-        const hubGeo = new THREE.CylinderGeometry(ROLLER_R * 0.62, ROLLER_R * 0.62, 0.06, 64).rotateZ(Math.PI / 2);
-        for (const r of [inkRoller, chromeRoller]) {
-          const shaft = new THREE.Mesh(shaftGeo, steel);
-          shaft.position.copy(r.position);
-          press.add(shaft);
-          for (const side of [-1, 1]) {
-            const hub = new THREE.Mesh(hubGeo, steel);
-            hub.position.copy(r.position).setX(side * (ROLLER_LEN / 2 + 0.03));
-            press.add(hub);
-          }
-        }
-        // side frames, aligned with the pair of rollers
-        const frameGeo = new RoundedBoxGeometry(0.16, ROLLER_R * 4 + 0.7, ROLLER_R * 2 + 0.5, 4, 0.07);
-        const tilt = Math.atan2(nNip.z, nNip.y);
-        for (const side of [-1, 1]) {
-          const frame = new THREE.Mesh(frameGeo, graphite);
-          frame.position.set(side * (ROLLER_LEN / 2 + 0.38), 0, 0);
-          frame.rotation.x = tilt;
-          press.add(frame);
-          const badge = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.16, 0.16, 0.02, 48).rotateZ(Math.PI / 2),
-            new THREE.MeshStandardMaterial({ color: BRAND.accent, metalness: 0.4, roughness: 0.35 }),
-          );
-          badge.position.set(side * (ROLLER_LEN / 2 + 0.47), 0, 0);
-          press.add(badge);
-        }
-
-        // a quiet warm glow behind the nip
+        // Soft warm slot glow right at the output mouth
         const glow = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: glowTexture(),
             color: THEME_HEX.secondaryGlow,
             transparent: true,
-            opacity: 0.07,
+            opacity: 0.09,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           }),
         );
-        glow.position.copy(nNip).multiplyScalar(-1.6);
-        glow.scale.setScalar(7);
+        glow.position.set(0, 0.04, 1.35);
+        glow.scale.set(4.8, 2.2, 1);
         world.add(glow);
 
         /* a few paper flecks drifting in the light */
@@ -515,9 +570,9 @@ export default function PressScene({ className = "" }: { className?: string }) {
 
         /* camera rig: opening shot → hovering over the fresh print */
         const camFrom = new THREE.Vector3();
-        const camTo = new THREE.Vector3(0.0, -0.2, 4.9);
-        const lookFrom = new THREE.Vector3(0, -0.4, 1.2);
-        const lookTo = new THREE.Vector3(0, -2.65, 4.35);
+        const camTo = new THREE.Vector3(0.0, 0.15, 5.25);
+        const lookFrom = new THREE.Vector3(0.15, -0.35, 1.5);
+        const lookTo = new THREE.Vector3(0, -2.35, 4.75);
         const camPos = new THREE.Vector3();
         const look = new THREE.Vector3();
 
@@ -556,27 +611,27 @@ export default function PressScene({ className = "" }: { className?: string }) {
             W = w;
             H = h;
             narrow = w / h < 0.8;
-            if (narrow) camFrom.set(5.5, 2.6, 13.5);
-            else camFrom.set(6.4, 2.1, 9.6);
+            if (narrow) camFrom.set(4.8, 2.3, 12.2);
+            else camFrom.set(5.4, 2.05, 8.6);
             fx.setSize(w, h);
             place(prog, reduced ? 1 : 0);
           },
           update(t, dt) {
             if (!Number.isFinite(introAt) && HERO_INTRO.started) introAt = t;
             const since = t - introAt;
-            const fly = reduced ? 1 : easeOutCubic(clamp01(since / 2.6));
+            const fly = reduced ? 1 : easeOutCubic(clamp01(since / 4.4));
 
             const target = heroProgress(host);
-            prog += (target - prog) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+            prog += (target - prog) * (reduced ? 1 : 1 - Math.exp(-dt * 2.8));
             const speed = dt > 0 ? Math.abs(prog - lastProg) / dt : 0;
             lastProg = prog;
-            // first half of the pin: the dive; second half: the About sheet slides up over the running press
-            const dive = clamp01(prog / 0.5);
+            // smooth glide onto the freshly printed sheet across the first 62% of scroll
+            const dive = clamp01(prog / 0.62);
             place(dive, fly);
 
-            /* the web unrolls through the press on arrival, then runs continuously */
-            if (!reduced) u.uReveal.value = since > 0 ? easeInOut(clamp01(since / 2.8)) * (web.length + 0.5) : 0;
-            offset += dt * SPEED * (0.6 + 0.4 * fly);
+            /* the web unrolls calmly through the printer slot on arrival, then feeds steadily */
+            if (!reduced) u.uReveal.value = since > 0 ? easeInOut(clamp01(since / 5.0)) * (web.length + 0.5) : 0;
+            offset += dt * SPEED * (0.45 + 0.55 * fly);
             u.uOffset.value = offset;
             u.uTime.value = t;
             u.uFlutter.value = 1 - easeInOut(dive) * 0.75;
