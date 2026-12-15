@@ -136,7 +136,7 @@ void main() {
 
   // vignette + grain (display space)
   float v = smoothstep(1.25, 0.35, length(c * vec2(1.05, 1.25)));
-  col *= mix(0.72, 1.0, v);
+  col *= mix(0.84, 1.0, v);
   col += (hash(vUv * uRes + fract(uTime * 7.0) * 91.7) - 0.5) * 0.025;
 
   // ink dissolve into paper: rises from the bottom with a ragged, bleeding edge

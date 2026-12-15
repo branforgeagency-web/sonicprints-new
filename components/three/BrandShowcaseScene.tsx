@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { MOCKUP_COLORS, MOCKUP_HEX, THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
-import { BRAND, disposeTree, mountStage } from "./stage";
+import { disposeTree, mountStage } from "./stage";
 import { FONT, labelTexture } from "./textures";
 
 /* ------------------------------------------------------------------ */
@@ -1356,8 +1356,6 @@ export default function BrandShowcaseScene({
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-        scene.fog = new THREE.FogExp2(THEME_HEX.studioBg, 0.068);
-
         /* Studio lighting (neutral true-to-color product illumination, no floor hotspots) */
         scene.add(new THREE.HemisphereLight(MOCKUP_HEX.lightSky, MOCKUP_HEX.lightGround, 1.45));
 
@@ -1382,12 +1380,13 @@ export default function BrandShowcaseScene({
         rimCool.position.set(-5.2, 2.5, -3.2);
         scene.add(rimCool);
 
-        /* Matte dark forest studio floor */
+        /* Softly feathered matte studio floor blending into the CSS stage gradient */
         const floorTex = labelTexture(512, 512, (ctx, w, h) => {
-          const g = ctx.createRadialGradient(w * 0.56, h * 0.5, 16, w * 0.54, h * 0.5, w * 0.5);
-          g.addColorStop(0, THEME_COLORS.studioFloorCenter);
-          g.addColorStop(0.5, THEME_COLORS.studioFloorMid);
-          g.addColorStop(1, THEME_COLORS.studioFloorEdge);
+          const g = ctx.createRadialGradient(w * 0.54, h * 0.5, 16, w * 0.54, h * 0.5, w * 0.5);
+          g.addColorStop(0, withAlpha(THEME_COLORS.studioHaze, 0.48));
+          g.addColorStop(0.45, withAlpha(THEME_COLORS.studioFloorCenter, 0.34));
+          g.addColorStop(0.8, withAlpha(THEME_COLORS.studioFloorMid, 0.14));
+          g.addColorStop(1, withAlpha(THEME_COLORS.studioFloorEdge, 0));
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, w, h);
         });
@@ -1395,6 +1394,8 @@ export default function BrandShowcaseScene({
           new THREE.PlaneGeometry(34, 26),
           new THREE.MeshStandardMaterial({
             map: floorTex.texture,
+            transparent: true,
+            depthWrite: false,
             roughness: 0.96,
             metalness: 0.0,
           }),
@@ -1728,7 +1729,7 @@ export default function BrandShowcaseScene({
           },
         };
       },
-      { fov: 36, cameraZ: 11.1, clearColor: BRAND.ink, pointerEase: 5 },
+      { fov: 36, cameraZ: 11.1, pointerEase: 5 },
     );
 
     return cleanup;

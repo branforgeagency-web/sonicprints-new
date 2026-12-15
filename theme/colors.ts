@@ -84,14 +84,14 @@ export const THEME_COLORS = {
   paperCardAlt: "#DDD9D0",
   kraftLight: "#C9A36F",
 
-  // Showcase studio dark forest shades
-  studioBg: "#031109",
-  studioSurface: "#06180E",
-  studioTile: "#07190E",
-  studioFloorCenter: "#10321E",
-  studioFloorMid: "#06190E",
-  studioFloorEdge: "#020C06",
-  studioHaze: "#164A2A",
+  // Showcase studio emerald-forest shades
+  studioBg: "#072414",
+  studioSurface: "#0A2B18",
+  studioTile: "#0B2C19",
+  studioFloorCenter: "#1F633B",
+  studioFloorMid: "#0D361E",
+  studioFloorEdge: "#05190E",
+  studioHaze: "#2B7F4D",
 
   // Review avatar accents
   avatarAmberDeep: "#8A3E01",
@@ -271,6 +271,8 @@ export const THEME_CSS_VARS = {
   "--brand-black": THEME_COLORS.black,
   "--studio-bg": THEME_COLORS.studioBg,
   "--studio-haze": THEME_COLORS.studioHaze,
+  "--studio-floor-center": THEME_COLORS.studioFloorCenter,
+  "--studio-floor-edge": THEME_COLORS.studioFloorEdge,
   "--studio-surface": THEME_COLORS.studioSurface,
   "--studio-glow": THEME_COLORS.secondarySoft,
   "--d-dark-bg": THEME_COLORS.primaryBg,

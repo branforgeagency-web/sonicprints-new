@@ -209,10 +209,18 @@ export default function Showcase() {
       aria-label="Interactive 3D Brand Showcase"
       className="relative overflow-hidden border-y border-white/10 bg-[var(--studio-bg)] text-cream"
     >
-      {/* Subtle ambient studio vignette */}
+      {/* Layered emerald & warm-amber studio backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,color-mix(in_srgb,var(--studio-haze)_42%,transparent),color-mix(in_srgb,var(--studio-bg)_92%,transparent)_70%)]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: [
+            "radial-gradient(circle at 54% 44%, color-mix(in srgb, var(--studio-glow) 14%, transparent), transparent 44%)",
+            "radial-gradient(ellipse 74% 62% at 54% 44%, color-mix(in srgb, var(--studio-haze) 88%, transparent), color-mix(in srgb, var(--studio-floor-center) 65%, transparent) 46%, transparent 80%)",
+            "radial-gradient(circle at 68% 36%, color-mix(in srgb, var(--brand-accent) 28%, transparent), transparent 54%)",
+            "linear-gradient(to top, color-mix(in srgb, var(--studio-floor-edge) 58%, transparent) 0%, transparent 34%)",
+          ].join(", "),
+        }}
       />
 
       {/* Main Studio Stage Viewport */}

@@ -307,7 +307,28 @@ export default function PressScene({ className = "" }: { className?: string }) {
         pmrem.dispose();
         scene.environment = envTex;
         scene.environmentIntensity = 0.5;
-        scene.fog = new THREE.Fog(BRAND.ink, 14, 30);
+        scene.fog = new THREE.Fog(THEME_HEX.studioFloorMid, 16, 36);
+
+        /* Lush dark forest-emerald studio backdrop so the hero reads green, not flat black */
+        const bgTex = labelTexture(1024, 1024, (ctx, w, h) => {
+          ctx.fillStyle = THEME_COLORS.studioBg;
+          ctx.fillRect(0, 0, w, h);
+
+          const emerald = ctx.createRadialGradient(w * 0.62, h * 0.44, 24, w * 0.56, h * 0.48, w * 0.7);
+          emerald.addColorStop(0, THEME_COLORS.studioHaze);
+          emerald.addColorStop(0.45, THEME_COLORS.studioFloorCenter);
+          emerald.addColorStop(0.8, THEME_COLORS.studioFloorMid);
+          emerald.addColorStop(1, THEME_COLORS.studioBg);
+          ctx.fillStyle = emerald;
+          ctx.fillRect(0, 0, w, h);
+
+          const warm = ctx.createRadialGradient(w * 0.68, h * 0.4, 10, w * 0.68, h * 0.4, w * 0.36);
+          warm.addColorStop(0, withAlpha(THEME_COLORS.secondary, 0.2));
+          warm.addColorStop(1, withAlpha(THEME_COLORS.secondary, 0));
+          ctx.fillStyle = warm;
+          ctx.fillRect(0, 0, w, h);
+        });
+        scene.background = bgTex.texture;
 
         /* lights: soft key from upper left, warm rim from behind, cool fill */
         scene.add(new THREE.HemisphereLight(THEME_HEX.creamMist, THEME_HEX.primary, 0.32));
@@ -669,6 +690,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
           dispose() {
             alive = false;
             fx.dispose();
+            bgTex.texture.dispose();
             sheet.texture.dispose();
             disposeTree(scene);
             envTex.dispose();
