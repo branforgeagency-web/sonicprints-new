@@ -12,7 +12,7 @@ export default function Home() {
       <Hero />
       <About />
       <Marquee />
-      <Showcase />
+      {/* <Showcase /> */}
       <Products />
       <Audiences />
       <Reviews />
