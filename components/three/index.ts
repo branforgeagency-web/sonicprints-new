@@ -8,6 +8,7 @@ export { default as AudienceScene } from "./AudienceScene";
 export { HERO_INTRO } from "./heroFx";
 export { default as PressScene } from "./PressScene";
 export { default as InkImage } from "./InkImage";
+export { default as BrandVisionScene } from "./BrandVisionScene";
 export {
   default as BrandShowcaseScene,
   SHOWCASE_ORDER,
