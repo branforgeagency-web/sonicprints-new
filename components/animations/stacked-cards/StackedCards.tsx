@@ -396,40 +396,36 @@ export default function StackedCards() {
             type="button"
             onClick={dismissGuide}
             aria-label="Click a card to explore its products. Click anywhere to close this tip."
-            className="absolute inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center gap-8 bg-[color-mix(in_srgb,var(--brand-ink)_62%,transparent)] px-6 text-center text-cream backdrop-blur-[3px] animate-[guide-fade_0.5s_ease-out_both] motion-reduce:animate-none"
+            className="absolute inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center gap-6 bg-[color-mix(in_srgb,var(--brand-ink)_62%,transparent)] px-6 text-center text-white backdrop-blur-[3px] animate-[guide-fade_0.5s_ease-out_both] motion-reduce:animate-none"
           >
-            {/* Tapping pointer with ink ripple */}
-            <span aria-hidden="true" className="relative grid h-28 w-28 place-items-center">
-              <span className="absolute inset-0 rounded-full border-2 border-accent animate-[guide-ripple_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
-              <span className="absolute inset-3 rounded-full bg-accent/15" />
+            {/* Gesture hint: tapping finger with soft white touch ripples */}
+            <span aria-hidden="true" className="relative grid h-24 w-24 place-items-center">
+              <span className="absolute inset-0 rounded-full border border-white/50 animate-[guide-ripple_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
+              <span className="absolute inset-0 rounded-full border border-white/30 animate-[guide-ripple_1.8s_0.6s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
+              <span className="absolute inset-5 rounded-full border border-white/25 bg-white/10" />
               <svg
                 viewBox="0 0 24 24"
-                className="relative h-12 w-12 translate-x-2 translate-y-2 animate-[guide-tap_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:animate-none"
+                className="relative h-10 w-10 translate-x-2 translate-y-2 animate-[guide-tap_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:animate-none"
                 fill="currentColor"
               >
                 <path d="M9 2.5a1.5 1.5 0 0 1 1.5 1.5v6.6l.9-.13a1.5 1.5 0 0 1 1.6 1.03l.08-.01a1.5 1.5 0 0 1 1.62 1.02 1.5 1.5 0 0 1 1.8 1.47V18a4 4 0 0 1-4 4h-1.6a4 4 0 0 1-3.2-1.6l-3.3-4.4a1.5 1.5 0 0 1 2.3-1.9l.8.9V4A1.5 1.5 0 0 1 9 2.5Z" />
               </svg>
             </span>
 
-            <span className="flex flex-col items-center gap-4">
-              <span className="font-mono text-xs tracking-[0.25em] text-accent uppercase animate-[guide-slide_0.7s_0.1s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
-                Quick tip
-              </span>
+            <span className="flex flex-col items-center gap-2.5">
               <span
-                className="text-[clamp(34px,6vw,84px)] leading-[0.9] tracking-[-0.05em] uppercase animate-[guide-slide_0.8s_0.2s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
-                style={{ fontFamily: FONT_STACK, fontWeight: 900 }}
+                className="text-[clamp(18px,2.2vw,26px)] leading-tight tracking-[-0.01em] animate-[guide-slide_0.8s_0.15s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+                style={{ fontFamily: FONT_STACK, fontWeight: 500 }}
               >
                 <span className="[@media(hover:none)]:hidden">Click</span>
-                <span className="hidden [@media(hover:none)]:inline">Tap</span> a card
-                <br />
-                to explore <span className="text-accent">products</span>
+                <span className="hidden [@media(hover:none)]:inline">Tap</span> a card to explore products
               </span>
-              <span className="max-w-sm text-base leading-snug text-cream/75 animate-[guide-slide_0.8s_0.32s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none md:text-lg">
-                Scroll to flip through all {CARDS.length} categories — each card opens every product in it.
+              <span className="max-w-xs text-sm leading-snug text-white/65 animate-[guide-slide_0.8s_0.28s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+                Scroll to flip through all {CARDS.length} categories.
               </span>
             </span>
 
-            <span className="absolute bottom-[clamp(24px,6vh,56px)] left-1/2 -translate-x-1/2 font-mono text-[11px] tracking-[0.22em] whitespace-nowrap text-cream/55 uppercase animate-[guide-fade_0.6s_0.6s_ease-out_both] motion-reduce:animate-none">
+            <span className="absolute bottom-[clamp(24px,6vh,56px)] left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.22em] whitespace-nowrap text-white/50 uppercase animate-[guide-fade_0.6s_0.6s_ease-out_both] motion-reduce:animate-none">
               <span className="[@media(hover:none)]:hidden">Click</span>
               <span className="hidden [@media(hover:none)]:inline">Tap</span> anywhere to continue
             </span>
