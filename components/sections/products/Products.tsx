@@ -6,6 +6,8 @@ import { CategoryVideo } from "@/components/ui";
 import { CATEGORY_VIDEOS, FINALE_VIDEO } from "@/lib/category-videos";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 
+const FEATURED_CATEGORIES = CATEGORIES.slice(0, 6);
+
 /* ------------------------------------------------------------------ */
 /* Print on anything — Staggered dark editorial parallax showcase     */
 /* Replicates the exact reference choreography with SonicPrints data: */
@@ -40,14 +42,8 @@ const CARD_LAYOUTS: readonly CardLayout[] = [
   { col: "lg:col-start-1 lg:col-span-4", offset: "lg:mt-[4vh]", aspect: "aspect-[16/10]", speed: -0.09 },
   { col: "lg:col-start-5 lg:col-span-4", offset: "lg:mt-[20vh]", aspect: "aspect-[16/10]", speed: 0.12 },
   { col: "lg:col-start-9 lg:col-span-4", offset: "lg:mt-[-8vh]", aspect: "aspect-[4/3]", speed: -0.13 },
-  // Row 3 (07, 08, 09)
-  { col: "lg:col-start-1 lg:col-span-4", offset: "lg:mt-[10vh]", aspect: "aspect-[4/3]", speed: 0.13 },
-  { col: "lg:col-start-5 lg:col-span-4", offset: "lg:mt-[-2vh]", aspect: "aspect-[16/10]", speed: -0.1 },
-  { col: "lg:col-start-9 lg:col-span-4", offset: "lg:mt-[14vh]", aspect: "aspect-[16/10]", speed: 0.09 },
-  // Row 4 (10 + finale card with open center gap revealing "print on / anything.")
-  { col: "lg:col-start-2 lg:col-span-4", offset: "lg:mt-[4vh]", aspect: "aspect-[16/10]", speed: -0.08 },
-  // Finale card ("Browse all")
-  { col: "lg:col-start-8 lg:col-span-4", offset: "lg:mt-[16vh]", aspect: "aspect-[16/10]", speed: 0.07 },
+  // Finale card ("And a lot more.") centered below row 2
+  { col: "md:col-span-2 md:mx-auto md:w-full md:max-w-[520px] lg:col-start-5 lg:col-span-4 lg:mx-0 lg:max-w-none", offset: "lg:mt-[10vh]", aspect: "aspect-[16/10]", speed: 0.07 },
 ];
 
 /** Shortens "Offset printing" -> "OFFSET" cleanly for compact ruler-tick tags. */
@@ -387,9 +383,9 @@ export default function Products() {
       </div>
 
       {/* Scrolling staggered 3-column card layer gliding straight UP over the pinned title */}
-      <div className="relative z-20 mx-auto -mt-[14svh] max-w-[1460px] site-gutter pb-[clamp(140px,22svh,240px)]">
+      <div className="relative z-20 mx-auto -mt-[14svh] max-w-[1460px] site-gutter pb-[clamp(88px,14svh,160px)]">
         <div className="grid grid-cols-1 gap-y-12 md:grid-cols-2 md:gap-x-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-24">
-          {CATEGORIES.map((c, i) => {
+          {FEATURED_CATEGORIES.map((c, i) => {
             const layout = CARD_LAYOUTS[i] ?? CARD_LAYOUTS[0];
             const methodTags = (c.products[0]?.printMethods ?? []).slice(0, 2).map(formatMethodTag);
             const ticks = [`${c.products.length} PRODUCTS`, ...methodTags];
@@ -491,28 +487,28 @@ export default function Products() {
             );
           })}
 
-          {/* 11th staggered finale tile: browse all 10 categories / 124+ products */}
-          <div className={`${CARD_LAYOUTS[10].col} ${CARD_LAYOUTS[10].offset} pr-3 pb-3`}>
+          {/* 7th staggered finale tile: browse all categories / products on Services */}
+          <div className={`${CARD_LAYOUTS[FEATURED_CATEGORIES.length].col} ${CARD_LAYOUTS[FEATURED_CATEGORIES.length].offset} pr-3 pb-3`}>
             <div
               ref={(el) => {
-                cardRefs.current[CATEGORIES.length] = el;
+                cardRefs.current[FEATURED_CATEGORIES.length] = el;
               }}
               className="prd-card-wrap will-change-transform"
             >
               <Link
-                href="/services#services"
+                href="/services"
                 className="group relative block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               >
                 {/* Scroll-only neo-light offset backing plate */}
                 <span
                   ref={(el) => {
-                    backRefs.current[CATEGORIES.length] = el;
+                    backRefs.current[FEATURED_CATEGORIES.length] = el;
                   }}
                   aria-hidden="true"
                   className="prd-card-back-finale pointer-events-none absolute inset-0"
                 />
                 <article className="relative flex h-full flex-col bg-accent p-4 text-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5 group-hover:-translate-y-1.5 sm:p-5">
-                  <div className={`relative w-full ${CARD_LAYOUTS[10].aspect} overflow-hidden bg-ink/25 ring-1 ring-inset ring-cream/15`}>
+                  <div className={`relative w-full ${CARD_LAYOUTS[FEATURED_CATEGORIES.length].aspect} overflow-hidden bg-ink/25 ring-1 ring-inset ring-cream/15`}>
                     <CategoryVideo
                       src={FINALE_VIDEO}
                       label="And a lot more"

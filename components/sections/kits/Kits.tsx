@@ -57,8 +57,8 @@ export default function Kits() {
 
   return (
     <>
-      {/* 3D carousel */}
-      <section
+      {/* 3D carousel (commented out) */}
+      {/* <section
         ref={heroRef}
         aria-roledescription="carousel"
         aria-label="Sonic Prints product categories"
@@ -77,16 +77,16 @@ export default function Kits() {
             <h1 className="max-w-xl text-[clamp(32px,min(5.5vw,9vh),84px)] leading-[0.92] font-extrabold tracking-[-0.05em]">
               Everything your brand needs, <span className="text-accent">in one place.</span>
             </h1>
-          </div>
+          </div> */}
 
           {/* Active kit */}
-          <div className="pointer-events-auto w-full max-w-[460px]">
+          {/* <div className="pointer-events-auto w-full max-w-[460px]">
             <div key={kit.slug} className="animate-[kit-in_0.7s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none" aria-live="polite">
               <p className="font-mono text-xs tracking-[0.2em] text-cream/55 uppercase">
                 Category {kit.number} / {String(N).padStart(2, "0")}
-              </p>
+              </p> */}
               {/* Fixed-height slots so a two-line title never pushes the controls off screen. */}
-              <h2 className="mt-2 line-clamp-2 min-h-[1.9em] text-[clamp(28px,min(4vw,6vh),52px)] leading-[0.95] font-extrabold tracking-[-0.04em]">
+              {/* <h2 className="mt-2 line-clamp-2 min-h-[1.9em] text-[clamp(28px,min(4vw,6vh),52px)] leading-[0.95] font-extrabold tracking-[-0.04em]">
                 {kit.title}
               </h2>
               <p className="mt-3 hidden min-h-[3.25em] leading-relaxed text-cream/75 sm:line-clamp-2">{kit.description}</p>
@@ -124,10 +124,10 @@ export default function Kits() {
                 ))}
               </div>
               <span className="hidden text-xs text-cream/45 sm:inline">Drag to spin · click a card</span>
-            </div>
+            </div> */}
 
             {/* Progress dots */}
-            <div className="mt-5 flex gap-1.5" role="tablist" aria-label="Choose a category">
+            {/* <div className="mt-5 flex gap-1.5" role="tablist" aria-label="Choose a category">
               {RING.map((k, i) => (
                 <button
                   key={k.slug}
@@ -144,7 +144,7 @@ export default function Kits() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* All kits */}
       <section className="bg-cream site-gutter pt-[clamp(80px,10vw,150px)] pb-[clamp(48px,6vw,80px)] text-ink">
