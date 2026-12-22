@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CategoryVideo } from "@/components/ui";
+import { CATEGORY_VIDEOS } from "@/lib/category-videos";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { BRAND_CARD_THEMES, THEME_COLORS } from "@/theme";
 
@@ -19,6 +21,8 @@ export interface StackCard {
   cta: string;
   background: string;
   color: string;
+  /** Looping background video for the card (public/videos). */
+  video?: string;
 }
 
 /** Card colours rotate through the brand palette: ink, cream, accent. */
@@ -31,6 +35,7 @@ export const CARDS: StackCard[] = CATEGORIES.map((c, i) => ({
   description: c.description,
   href: `/categories/${c.slug}`,
   cta: `View ${c.products.length} products`,
+  video: CATEGORY_VIDEOS[c.slug],
   ...PALETTE[i % PALETTE.length],
 }));
 
@@ -64,6 +69,18 @@ const ENTER = {
 };
 
 const FONT_STACK = "var(--font-sans)";
+
+/** localStorage key: the first-visit "click to explore" guide has been dismissed. */
+const GUIDE_KEY = "sp-cards-guide";
+
+const readGuideSeen = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(GUIDE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -146,6 +163,30 @@ export default function StackedCards() {
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [step, setStep] = useState(0);
+  // Never rendered before a card is in place (step 0 on server + first client render), so no hydration mismatch.
+  const [guideSeen, setGuideSeen] = useState(readGuideSeen);
+  const showGuide = step >= 1 && !guideSeen;
+
+  const dismissGuide = () => {
+    setGuideSeen(true);
+    try {
+      window.localStorage.setItem(GUIDE_KEY, "1");
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!showGuide) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setGuideSeen(true);
+        try {
+          window.localStorage.setItem(GUIDE_KEY, "1");
+        } catch {}
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showGuide]);
 
   /** Smooth-scroll the page so `target` (0 = hero) is the card in place. */
   const goTo = (target: number) => {
@@ -298,7 +339,27 @@ export default function StackedCards() {
             style={{ zIndex: i + 1, background: card.background, color: card.color, ["--card-bg" as string]: card.background }}
             aria-label={`${card.title} — ${card.cta}`}
           >
-            <div className="flex items-start justify-between gap-6">
+            {/* Background video under a wash of the card colour (keeps the type readable) */}
+            {card.video && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <CategoryVideo
+                  src={card.video}
+                  label={card.title}
+                  // Only the card in place and the one sliding in play; neighbours buffer ahead.
+                  play={i === step - 1 || i === step}
+                  load={Math.abs(i - step) <= 2}
+                  className="scale-[1.02] transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
+                />
+                <span
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(180deg, color-mix(in srgb, ${card.background} 58%, transparent) 0%, color-mix(in srgb, ${card.background} 72%, transparent) 50%, color-mix(in srgb, ${card.background} 92%, transparent) 100%)`,
+                  }}
+                />
+              </span>
+            )}
+
+            <div className="relative flex items-start justify-between gap-6">
               <p className="pt-2 font-mono text-xs tracking-[0.2em] uppercase md:text-sm">{card.kicker}</p>
               <span
                 className="text-[clamp(48px,9vw,150px)] leading-[0.8] tracking-[-0.06em]"
@@ -310,13 +371,13 @@ export default function StackedCards() {
             </div>
 
             <h3
-              className="max-w-[16ch] pr-14 text-[clamp(38px,10vw,64px)] md:pr-24 leading-[0.88] tracking-[-0.06em] uppercase md:text-[clamp(56px,7vw,124px)]"
+              className="relative max-w-[16ch] pr-14 text-[clamp(38px,10vw,64px)] md:pr-24 leading-[0.88] tracking-[-0.06em] uppercase md:text-[clamp(56px,7vw,124px)]"
               style={{ fontFamily: FONT_STACK, fontWeight: 900 }}
             >
               {card.title}
             </h3>
 
-            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               {/* fills with the text colour on hover; its text switches to the card colour */}
               <span className="inline-flex items-center gap-3 self-start rounded-full border-2 border-current px-5 py-2.5 text-sm font-semibold transition-[background-color] duration-300 group-hover:bg-current">
                 <span className="transition-colors duration-300 group-hover:[color:var(--card-bg)]">{card.cta}</span>
@@ -328,6 +389,52 @@ export default function StackedCards() {
             </div>
           </Link>
         ))}
+
+        {/* First-visit guide: shows once when the first card lands; any click / tap / Esc hides it */}
+        {showGuide && (
+          <button
+            type="button"
+            onClick={dismissGuide}
+            aria-label="Click a card to explore its products. Click anywhere to close this tip."
+            className="absolute inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center gap-8 bg-[color-mix(in_srgb,var(--brand-ink)_62%,transparent)] px-6 text-center text-cream backdrop-blur-[3px] animate-[guide-fade_0.5s_ease-out_both] motion-reduce:animate-none"
+          >
+            {/* Tapping pointer with ink ripple */}
+            <span aria-hidden="true" className="relative grid h-28 w-28 place-items-center">
+              <span className="absolute inset-0 rounded-full border-2 border-accent animate-[guide-ripple_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
+              <span className="absolute inset-3 rounded-full bg-accent/15" />
+              <svg
+                viewBox="0 0 24 24"
+                className="relative h-12 w-12 translate-x-2 translate-y-2 animate-[guide-tap_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:animate-none"
+                fill="currentColor"
+              >
+                <path d="M9 2.5a1.5 1.5 0 0 1 1.5 1.5v6.6l.9-.13a1.5 1.5 0 0 1 1.6 1.03l.08-.01a1.5 1.5 0 0 1 1.62 1.02 1.5 1.5 0 0 1 1.8 1.47V18a4 4 0 0 1-4 4h-1.6a4 4 0 0 1-3.2-1.6l-3.3-4.4a1.5 1.5 0 0 1 2.3-1.9l.8.9V4A1.5 1.5 0 0 1 9 2.5Z" />
+              </svg>
+            </span>
+
+            <span className="flex flex-col items-center gap-4">
+              <span className="font-mono text-xs tracking-[0.25em] text-accent uppercase animate-[guide-slide_0.7s_0.1s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+                Quick tip
+              </span>
+              <span
+                className="text-[clamp(34px,6vw,84px)] leading-[0.9] tracking-[-0.05em] uppercase animate-[guide-slide_0.8s_0.2s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+                style={{ fontFamily: FONT_STACK, fontWeight: 900 }}
+              >
+                <span className="[@media(hover:none)]:hidden">Click</span>
+                <span className="hidden [@media(hover:none)]:inline">Tap</span> a card
+                <br />
+                to explore <span className="text-accent">products</span>
+              </span>
+              <span className="max-w-sm text-base leading-snug text-cream/75 animate-[guide-slide_0.8s_0.32s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none md:text-lg">
+                Scroll to flip through all {CARDS.length} categories — each card opens every product in it.
+              </span>
+            </span>
+
+            <span className="absolute bottom-[clamp(24px,6vh,56px)] left-1/2 -translate-x-1/2 font-mono text-[11px] tracking-[0.22em] whitespace-nowrap text-cream/55 uppercase animate-[guide-fade_0.6s_0.6s_ease-out_both] motion-reduce:animate-none">
+              <span className="[@media(hover:none)]:hidden">Click</span>
+              <span className="hidden [@media(hover:none)]:inline">Tap</span> anywhere to continue
+            </span>
+          </button>
+        )}
 
         {/* Navigation rail — takes the colour of whatever is in place */}
         <nav

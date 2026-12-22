@@ -55,6 +55,60 @@ body {
   }
 }
 
+/* Services "Browse by category" first-visit guide */
+@keyframes guide-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes guide-slide {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes guide-tap {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(-6px, -6px) scale(1);
+  }
+  55% {
+    transform: translate(-6px, -6px) scale(0.86);
+  }
+  70% {
+    transform: translate(-6px, -6px) scale(1);
+  }
+}
+
+@keyframes guide-ripple {
+  0%,
+  50% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  56% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
 @keyframes fab-rise {
   from {
     transform: translateY(24px) scale(0.6);

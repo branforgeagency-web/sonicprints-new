@@ -13,6 +13,13 @@ interface Props {
   /** Eagerly warm the video buffer for the first visible row of cards. */
   priority?: boolean;
   className?: string;
+  /**
+   * Controlled mode: when `play` is given, the parent decides when the video loads and plays
+   * (the viewport observers are skipped). Used where many videos sit on screen at once.
+   */
+  play?: boolean;
+  /** Controlled mode: start buffering ahead of playing. */
+  load?: boolean;
 }
 
 /**
@@ -24,13 +31,32 @@ interface Props {
  *    scrolled away to protect GPU decoding, memory, and battery.
  *  - Smooth fade-in once the first frame is ready (zero black flash).
  */
-export default function CategoryVideo({ src, label, priority = false, className = "" }: Props) {
+export default function CategoryVideo({ src, label, priority = false, className = "", play, load = false }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
+  const controlled = play !== undefined;
+
+  // Controlled mode: load/play exactly when the parent says so.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !controlled) return;
+    if ((load || play) && !video.getAttribute("src")) {
+      video.preload = "auto";
+      video.src = src;
+      video.load();
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (play && !reduced) {
+      const p = video.play();
+      if (p) p.catch(() => {});
+    } else if (!video.paused) {
+      video.pause();
+    }
+  }, [controlled, src, load, play]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || controlled) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const conn = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
@@ -86,7 +112,7 @@ export default function CategoryVideo({ src, label, priority = false, className 
       preloadObserver.disconnect();
       playObserver.disconnect();
     };
-  }, [src, priority]);
+  }, [src, priority, controlled]);
 
   return (
     <video
