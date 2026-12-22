@@ -131,13 +131,10 @@ void main() {
     texture2D(tDiffuse, uv - c * ab).b
   );
 
-  // wet ink sheen where the cursor has been
-  col += ${glslColor(THEME_COLORS.secondaryTrail)} * tr.z * 0.03;
-
-  // vignette + grain (display space)
-  float v = smoothstep(1.25, 0.35, length(c * vec2(1.05, 1.25)));
-  col *= mix(0.84, 1.0, v);
-  col += (hash(vUv * uRes + fract(uTime * 7.0) * 91.7) - 0.5) * 0.025;
+  // subtle vignette + grain (kept airy for the white studio hero)
+  float v = smoothstep(1.35, 0.4, length(c * vec2(1.05, 1.25)));
+  col *= mix(0.955, 1.0, v);
+  col += (hash(vUv * uRes + fract(uTime * 7.0) * 91.7) - 0.5) * 0.012;
 
   // ink dissolve into paper: rises from the bottom with a ragged, bleeding edge
   if (uDissolve > 0.0) {

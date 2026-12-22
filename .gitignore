@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Original full-size category videos (compressed copies live in public/videos)
+/app/public/videos/

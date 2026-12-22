@@ -271,21 +271,6 @@ function heroProgress(host: HTMLElement) {
   return clamp01(-r.top / run);
 }
 
-function glowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, withAlpha(THEME_COLORS.white, 0.8));
-  g.addColorStop(0.4, withAlpha(THEME_COLORS.white, 0.18));
-  g.addColorStop(1, withAlpha(THEME_COLORS.white, 0));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tx = new THREE.CanvasTexture(c);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  return tx;
-}
-
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
@@ -301,42 +286,36 @@ export default function PressScene({ className = "" }: { className?: string }) {
       host,
       ({ scene, camera, pointer, renderer, reduced }) => {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.92;
+        renderer.toneMappingExposure = 1.08;
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         pmrem.dispose();
         scene.environment = envTex;
-        scene.environmentIntensity = 0.5;
-        scene.fog = new THREE.Fog(THEME_HEX.studioFloorMid, 16, 36);
+        scene.environmentIntensity = 0.65;
+        scene.fog = new THREE.Fog(THEME_HEX.white, 18, 42);
 
-        /* Lush dark forest-emerald studio backdrop so the hero reads green, not flat black */
+        /* Clean white studio backdrop matching the rest of the site */
         const bgTex = labelTexture(1024, 1024, (ctx, w, h) => {
-          ctx.fillStyle = THEME_COLORS.studioBg;
+          ctx.fillStyle = THEME_COLORS.white;
           ctx.fillRect(0, 0, w, h);
 
-          const emerald = ctx.createRadialGradient(w * 0.62, h * 0.44, 24, w * 0.56, h * 0.48, w * 0.7);
-          emerald.addColorStop(0, THEME_COLORS.studioHaze);
-          emerald.addColorStop(0.45, THEME_COLORS.studioFloorCenter);
-          emerald.addColorStop(0.8, THEME_COLORS.studioFloorMid);
-          emerald.addColorStop(1, THEME_COLORS.studioBg);
-          ctx.fillStyle = emerald;
-          ctx.fillRect(0, 0, w, h);
-
-          const warm = ctx.createRadialGradient(w * 0.68, h * 0.4, 10, w * 0.68, h * 0.4, w * 0.36);
-          warm.addColorStop(0, withAlpha(THEME_COLORS.secondary, 0.2));
-          warm.addColorStop(1, withAlpha(THEME_COLORS.secondary, 0));
-          ctx.fillStyle = warm;
+          // Clean neutral studio falloff with no ambient glow
+          const soft = ctx.createRadialGradient(w * 0.64, h * 0.44, 24, w * 0.58, h * 0.48, w * 0.68);
+          soft.addColorStop(0, THEME_COLORS.white);
+          soft.addColorStop(0.55, THEME_COLORS.white);
+          soft.addColorStop(1, THEME_COLORS.paper);
+          ctx.fillStyle = soft;
           ctx.fillRect(0, 0, w, h);
         });
         scene.background = bgTex.texture;
 
-        /* lights: soft key from upper left, warm rim from behind, cool fill */
-        scene.add(new THREE.HemisphereLight(THEME_HEX.creamMist, THEME_HEX.primary, 0.32));
-        const key = new THREE.DirectionalLight(THEME_HEX.creamKey, 1.25);
+        /* lights: crisp studio white key, warm rim from behind, soft fill */
+        scene.add(new THREE.HemisphereLight(THEME_HEX.white, THEME_HEX.cream, 0.8));
+        const key = new THREE.DirectionalLight(THEME_HEX.creamKey, 1.55);
         key.position.set(-4, 8, 6);
-        const rim = new THREE.DirectionalLight(THEME_HEX.secondaryRim, 1.3);
+        const rim = new THREE.DirectionalLight(THEME_HEX.secondaryRim, 1.15);
         rim.position.set(3, 2, -7);
-        const fill = new THREE.DirectionalLight(THEME_HEX.mintFill, 0.45);
+        const fill = new THREE.DirectionalLight(THEME_HEX.white, 0.75);
         fill.position.set(7, -1, 4);
         scene.add(key, rim, fill);
 
@@ -427,10 +406,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
             )
             .replace(
               "#include <emissivemap_fragment>",
-              /* glsl */ `#include <emissivemap_fragment>
-              // a thin glint of wet ink right where the sheet leaves the printer slot
-              float wet = exp(-pow((vS - uNip - 0.14) / 0.06, 2.0));
-              totalEmissiveRadiance += uInkLine * wet * 0.22 * (gl_FrontFacing ? 1.0 : 0.0);`,
+              /* glsl */ `#include <emissivemap_fragment>`,
             );
         };
         const paper = new THREE.Mesh(web.geo, paperMat);
@@ -461,10 +437,8 @@ export default function PressScene({ className = "" }: { className?: string }) {
           metalness: 0.05,
         });
         const ledMat = new THREE.MeshStandardMaterial({
-          color: THEME_HEX.secondaryPeach,
-          emissive: THEME_HEX.secondaryGlow,
-          emissiveIntensity: 1.55,
-          roughness: 0.2,
+          color: BRAND.accent,
+          roughness: 0.25,
         });
 
         // Main rounded printer body (upper shell + lower base, leaving front output slot open)
@@ -549,21 +523,6 @@ export default function PressScene({ className = "" }: { className?: string }) {
         chromeRoller.position.set(0, -0.34, 0.72);
         press.add(inkRoller, chromeRoller);
 
-        // Soft warm slot glow right at the output mouth
-        const glow = new THREE.Sprite(
-          new THREE.SpriteMaterial({
-            map: glowTexture(),
-            color: THEME_HEX.secondaryGlow,
-            transparent: true,
-            opacity: 0.09,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-          }),
-        );
-        glow.position.set(0, 0.04, 1.35);
-        glow.scale.set(4.8, 2.2, 1);
-        world.add(glow);
-
         /* a few paper flecks drifting in the light */
         const FLECKS = window.innerWidth < 640 ? 40 : 80;
         const fleckPos = new Float32Array(FLECKS * 3);
@@ -577,17 +536,17 @@ export default function PressScene({ className = "" }: { className?: string }) {
         const flecks = new THREE.Points(
           fleckGeo,
           new THREE.PointsMaterial({
-            color: THEME_HEX.creamFleck,
-            size: 0.045,
+            color: THEME_HEX.secondaryGold,
+            size: 0.04,
             transparent: true,
-            opacity: 0.45,
+            opacity: 0.28,
             depthWrite: false,
           }),
         );
         scene.add(flecks);
 
-        /* post-processing: gentle bloom (only real highlights), ink trail, grain, dissolve */
-        const fx = createHeroFx(renderer, scene, camera, { bloom: window.innerWidth >= 640, bloomStrength: 0.12, bloomThreshold: 1.45 });
+        /* post-processing: bloom disabled for a clean glow-free white studio */
+        const fx = createHeroFx(renderer, scene, camera, { bloom: false });
 
         /* camera rig: opening shot → hovering over the fresh print */
         const camFrom = new THREE.Vector3();
@@ -697,7 +656,7 @@ export default function PressScene({ className = "" }: { className?: string }) {
           },
         };
       },
-      { fov: 34, clearColor: BRAND.ink },
+      { fov: 34, clearColor: THEME_HEX.white },
     );
   }, []);
 

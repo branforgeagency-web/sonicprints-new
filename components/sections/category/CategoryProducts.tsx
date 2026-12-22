@@ -3,7 +3,7 @@ import { AddToCart } from "@/components/cart";
 import { CtaBand, ProductMedia, Reveal } from "@/components/ui";
 import { CATEGORIES, type Category } from "@/lib/products";
 
-/** One catalogue category: its intro, every product in it (with add to cart), and links to the other categories. */
+/** One service category: its intro, every product in it (with add to cart), and links to the other categories. */
 export default function CategoryProducts({ category }: { category: Category }) {
   return (
     <>

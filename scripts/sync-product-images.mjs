@@ -13,14 +13,14 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const DIR = path.join(ROOT, "app/public/images/products");
 const OUT = path.join(ROOT, "lib/product-images.ts");
 const EXT = [".webp", ".jpg", ".jpeg", ".png", ".avif"];
-const catalogue = JSON.parse(fs.readFileSync(path.join(ROOT, "data/catalogue.json"), "utf8"));
+const services = JSON.parse(fs.readFileSync(path.join(ROOT, "data/services.json"), "utf8"));
 
 const imports = [];
 const entries = [];
 let found = 0;
 let total = 0;
 
-for (const cat of catalogue) {
+for (const cat of services) {
   const folder = path.join(DIR, cat.slug);
   fs.mkdirSync(folder, { recursive: true });
   const files = fs.readdirSync(folder);

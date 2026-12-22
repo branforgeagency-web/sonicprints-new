@@ -228,7 +228,7 @@ body {
 .hero-loader-fill {
   position: absolute;
   inset: 0;
-  color: var(--brand-cream);
+  color: var(--brand-white);
 }
 .hero-loader {
   clip-path: inset(0 0 0 0);

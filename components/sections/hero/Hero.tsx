@@ -26,15 +26,15 @@ export default function Hero() {
       <PressScene />
       <div
         aria-hidden="true"
-        className="hero-scrim pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-ink)_72%,transparent)_22%,transparent_62%)] md:bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-ink)_62%,transparent),transparent_58%)]"
+        className="hero-scrim pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-white)_82%,transparent)_22%,transparent_62%)] md:bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-white)_75%,transparent),transparent_58%)]"
       />
       <div className="hero-copy absolute inset-0">
         <HeroCopy />
       </div>
       <div aria-hidden="true" className="hero-hint pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2">
-        <div className="flex animate-[hero-rise_1s_cubic-bezier(0.22,1,0.36,1)_1.2s_both] flex-col items-center gap-3 font-mono text-[10px] tracking-[0.3em] text-cream/55 uppercase">
+        <div className="flex animate-[hero-rise_1s_cubic-bezier(0.22,1,0.36,1)_1.2s_both] flex-col items-center gap-3 font-mono text-[10px] tracking-[0.3em] text-ink/55 uppercase">
           Scroll to dive in
-          <span className="relative h-10 w-px overflow-hidden bg-cream/15">
+          <span className="relative h-10 w-px overflow-hidden bg-ink/15">
             <span className="hero-hint-dot absolute inset-x-0 top-0 h-3 bg-accent" />
           </span>
         </div>

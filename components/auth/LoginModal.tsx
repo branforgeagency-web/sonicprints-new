@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Loader } from "@/components/ui";
 import { saveSession } from "./session";
@@ -23,7 +22,7 @@ interface RoleConfig {
 const ROLES: Record<Role, RoleConfig> = {
   admin: {
     label: "Admin",
-    blurb: "Orders, catalogue, crew",
+    blurb: "Orders, services, crew",
     userLabel: "Admin email",
     userType: "email",
   },
@@ -121,8 +120,6 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const firstField = useRef<HTMLInputElement>(null);
   const uid = useId();
-  const router = useRouter();
-  const pathname = usePathname();
   const cfg = ROLES[role];
 
   // Lock page scroll, close on Escape, focus the first field.
@@ -152,11 +149,6 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
     return () => clearTimeout(t);
   }, [open]);
 
-  // Keep the loader up until the dashboard route has rendered, then close the card.
-  useEffect(() => {
-    if (status === "loading" && pathname === "/dashboard") onClose();
-  }, [status, pathname, onClose]);
-
   const pickRole = (r: Role) => {
     if (r === role) return;
     setRole(r);
@@ -165,12 +157,15 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
     setTimeout(() => firstField.current?.focus(), 0);
   };
 
-  // UI only — no backend yet. Saves a demo session and navigates; the loader stays until the route changes.
+  // UI only — saves the session locally without routing to the removed dashboard.
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus("loading");
     saveSession({ user: user.trim(), role });
-    router.push("/dashboard");
+    window.setTimeout(() => {
+      setStatus("idle");
+      onClose();
+    }, 650);
   };
 
   const onPassKey = (e: React.KeyboardEvent<HTMLInputElement>) => setCapsOn(e.getModifierState("CapsLock"));
@@ -343,8 +338,8 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
             </form>
         </section>
 
-        {/* Loader — covers the card until the dashboard has opened */}
-        <Loader overlay show={status === "loading"} label="Opening your dashboard…" />
+        {/* Loader — brief confirmation feedback while signing in */}
+        <Loader overlay show={status === "loading"} label="Signing you in…" />
       </div>
     </div>,
     document.body,

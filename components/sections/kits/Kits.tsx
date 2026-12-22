@@ -15,7 +15,7 @@ const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const AUTO_MS = 4500;
 const THEMES = BRAND_CARD_THEMES;
 
-/** The catalogue categories as ring cards: name, description and a few of their products. */
+/** The service categories as ring cards: name, description and a few of their products. */
 const RING: (Kit & { count: number })[] = CATEGORIES.map((c, i) => ({
   slug: c.slug,
   number: c.number,
@@ -75,7 +75,7 @@ export default function Kits() {
               {N} categories · {PRODUCTS.length}+ products
             </p>
             <h1 className="max-w-xl text-[clamp(32px,min(5.5vw,9vh),84px)] leading-[0.92] font-extrabold tracking-[-0.05em]">
-              Everything your brand needs, <span className="text-accent">in one catalogue.</span>
+              Everything your brand needs, <span className="text-accent">in one place.</span>
             </h1>
           </div>
 
@@ -153,7 +153,7 @@ export default function Kits() {
             <div>
               <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-accent uppercase">
                 <span className="h-px w-8 bg-current" />
-                The full catalogue
+                All our services
               </p>
               <h2 className="max-w-2xl text-[clamp(36px,5.5vw,76px)] leading-[0.95] font-extrabold tracking-[-0.045em]">Browse by category.</h2>
             </div>
@@ -162,7 +162,7 @@ export default function Kits() {
         </div>
       </section>
 
-      <section id="catalogue" aria-label="Product categories">
+      <section id="services" aria-label="Product categories">
         <StackedCards />
       </section>
 

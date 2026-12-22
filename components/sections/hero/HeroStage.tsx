@@ -85,11 +85,11 @@ export default function HeroStage({ className = "", children }: { className?: st
       ref={ref}
       id="home"
       data-intro={phase === "loading" ? "loading" : "ready"}
-      className={`relative h-[300svh] w-full bg-ink motion-reduce:h-svh ${className}`}
+      className={`relative h-[300svh] w-full bg-white motion-reduce:h-svh ${className}`}
     >
-      <div className="sticky top-0 h-svh min-h-[640px] w-full overflow-hidden bg-ink">
+      <div className="sticky top-0 h-svh min-h-[640px] w-full overflow-hidden bg-white">
         <div className="hero-depth absolute inset-0">{children}</div>
-        <div aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0 bg-ink" />
+        <div aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0 bg-white" />
       </div>
 
       {phase !== "done" && (

@@ -2,7 +2,7 @@ import { BRAND_CARD_THEMES } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* The 12 SonicPrints kits — single source for the home cards,         */
-/* the /catalogue page and the quote form.                                  */
+/* the /services page and the quote form.                                  */
 /* ------------------------------------------------------------------ */
 
 export interface Kit {
