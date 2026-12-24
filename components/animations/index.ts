@@ -1,4 +1,10 @@
 export { BreakAnimate } from "./break-animate";
 export { CurvedLoop } from "./curved-loop";
+export { ElasticLettering } from "./elastic-lettering";
+export type { ElasticLetteringHandle, ElasticLetteringProps } from "./elastic-lettering";
 export { InfiniteScroll } from "./infinite-scroll";
+export { ShatterType } from "./shatter-type";
+export type { ShatterTypeHandle, ShatterTypeProps } from "./shatter-type";
 export { StackedCards } from "./stacked-cards";
+export { StippleType } from "./stipple-type";
+export type { StippleMode, StippleTypeProps } from "./stipple-type";

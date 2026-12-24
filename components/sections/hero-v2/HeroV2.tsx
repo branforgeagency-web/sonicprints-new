@@ -3,6 +3,7 @@
 import localFont from "next/font/local";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ElasticLettering } from "@/components/animations";
 import { HERO_INTRO } from "@/components/three";
 import SilkReliefScene from "./SilkReliefScene";
 // Alternate hero option preserved:
@@ -180,15 +181,32 @@ export default function HeroV2() {
           </p>
 
           <h1 className="max-w-4xl text-[clamp(42px,6.8vw,108px)] leading-[0.94] font-extrabold tracking-[-0.045em] text-ink">
-            <span className="block">Print your brand</span>
-            <span className="block">
-              on{" "}
+            <ElasticLettering
+              text="Print your brand"
+              align="center"
+              color="var(--brand-ink)"
+              activeColor="var(--brand-accent)"
+              hint={phase === "done"}
+            />
+            <span className="mt-1 inline-flex flex-wrap items-baseline justify-center">
+              <ElasticLettering
+                text="on"
+                inline
+                color="var(--brand-ink)"
+                activeColor="var(--brand-accent)"
+                className="mr-[0.26em]"
+              />
               <span className="relative inline-block align-bottom">
                 <span
                   key={WORDS[wordIdx]}
                   className="inline-block animate-[hero-word_0.7s_cubic-bezier(0.22,1,0.36,1)_both] text-accent motion-reduce:animate-none"
                 >
-                  {WORDS[wordIdx]}
+                  <ElasticLettering
+                    text={WORDS[wordIdx]}
+                    inline
+                    color="var(--brand-accent)"
+                    activeColor="var(--brand-ink)"
+                  />
                 </span>
               </span>
             </span>
