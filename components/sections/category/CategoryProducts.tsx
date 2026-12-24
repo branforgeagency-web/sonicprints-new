@@ -3,7 +3,7 @@ import { AddToCart } from "@/components/cart";
 import { CtaBand, ProductMedia, Reveal } from "@/components/ui";
 import { CATEGORIES, type Category } from "@/lib/products";
 
-/** One catalogue category: its intro, every product in it (with add to cart), and links to the other categories. */
+/** One service category: its intro, every product in it (with add to cart), and links to the other categories. */
 export default function CategoryProducts({ category }: { category: Category }) {
   return (
     <>
@@ -36,9 +36,9 @@ export default function CategoryProducts({ category }: { category: Category }) {
         <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
           {category.products.map((p, i) => (
             <Reveal as="li" key={p.slug} delay={(i % 4) * 70}>
-              <div className="group flex h-full flex-col rounded-[24px] bg-white p-3 ring-1 ring-ink/[0.06] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_30px_60px_-34px_rgba(0,20,8,0.4)] sm:p-4">
+              <div className="group flex h-full flex-col rounded-[24px] bg-white p-3 ring-1 ring-ink/[0.06] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_30px_60px_-34px_color-mix(in_srgb,var(--brand-ink)_40%,transparent)] sm:p-4">
                 <Link href={`/products/${p.slug}`} className="flex flex-1 flex-col rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-                  <div className="relative aspect-square overflow-hidden rounded-[18px] bg-[#f1f1f1]">
+                  <div className="relative aspect-square overflow-hidden rounded-[18px] bg-[var(--surface-muted)]">
                     <ProductMedia
                       image={p.image}
                       alt={p.alt}

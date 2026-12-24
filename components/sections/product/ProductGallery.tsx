@@ -33,7 +33,7 @@ export default function ProductGallery({ image, alt, name, label }: { image?: St
       }}
       onPointerMove={follow}
       onPointerLeave={() => setZoom(false)}
-      className="relative aspect-square cursor-zoom-in overflow-hidden rounded-[32px] bg-[#f1f1f1] ring-1 ring-ink/[0.06]"
+      className="relative aspect-square cursor-zoom-in overflow-hidden rounded-[32px] bg-[var(--surface-muted)] ring-1 ring-ink/[0.06]"
     >
       <Image
         ref={imgRef}

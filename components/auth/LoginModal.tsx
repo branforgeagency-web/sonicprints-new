@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Loader } from "@/components/ui";
 import { saveSession } from "./session";
@@ -23,7 +22,7 @@ interface RoleConfig {
 const ROLES: Record<Role, RoleConfig> = {
   admin: {
     label: "Admin",
-    blurb: "Orders, catalogue, crew",
+    blurb: "Orders, services, crew",
     userLabel: "Admin email",
     userType: "email",
   },
@@ -87,7 +86,7 @@ function Field({ label, icon, trailing, inputRef, id, ...input }: FieldProps) {
         ref={inputRef}
         placeholder=" "
         {...input}
-        className="peer h-14 w-full rounded-2xl border border-ink/12 bg-white pt-5 pr-14 pl-12 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-accent focus:shadow-[0_0_0_4px_rgba(189,85,1,0.12)]"
+        className="peer h-14 w-full rounded-2xl border border-ink/12 bg-white pt-5 pr-14 pl-12 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-accent)_12%,transparent)]"
       />
       <label
         htmlFor={id}
@@ -121,8 +120,6 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const firstField = useRef<HTMLInputElement>(null);
   const uid = useId();
-  const router = useRouter();
-  const pathname = usePathname();
   const cfg = ROLES[role];
 
   // Lock page scroll, close on Escape, focus the first field.
@@ -152,11 +149,6 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
     return () => clearTimeout(t);
   }, [open]);
 
-  // Keep the loader up until the dashboard route has rendered, then close the card.
-  useEffect(() => {
-    if (status === "loading" && pathname === "/dashboard") onClose();
-  }, [status, pathname, onClose]);
-
   const pickRole = (r: Role) => {
     if (r === role) return;
     setRole(r);
@@ -165,12 +157,15 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
     setTimeout(() => firstField.current?.focus(), 0);
   };
 
-  // UI only — no backend yet. Saves a demo session and navigates; the loader stays until the route changes.
+  // UI only — saves the session locally without routing to the removed dashboard.
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus("loading");
     saveSession({ user: user.trim(), role });
-    router.push("/dashboard");
+    window.setTimeout(() => {
+      setStatus("idle");
+      onClose();
+    }, 650);
   };
 
   const onPassKey = (e: React.KeyboardEvent<HTMLInputElement>) => setCapsOn(e.getModifierState("CapsLock"));
@@ -201,7 +196,7 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${uid}-title`}
-        className={`relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[480px] overflow-y-auto rounded-[32px] bg-cream shadow-[0_50px_100px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-[transform,opacity] duration-700 ${EASE} ${
+        className={`relative max-h-[calc(100dvh-1.5rem)] w-full max-w-[480px] overflow-y-auto rounded-[32px] bg-cream shadow-[0_50px_100px_-30px_color-mix(in_srgb,var(--brand-black)_70%,transparent)] ring-1 ring-white/10 transition-[transform,opacity] duration-700 ${EASE} ${
           open ? "translate-y-0 scale-100 opacity-100" : "translate-y-10 scale-[0.96] opacity-0"
         }`}
       >
@@ -237,7 +232,7 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
                       onClick={() => pickRole(r)}
                       className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-300 active:scale-[0.98] ${
                         on
-                          ? "border-ink bg-ink text-cream shadow-[0_18px_30px_-18px_rgba(0,20,8,0.9)]"
+                          ? "border-ink bg-ink text-cream shadow-[0_18px_30px_-18px_color-mix(in_srgb,var(--brand-ink)_90%,transparent)]"
                           : "border-ink/12 bg-white text-ink hover:-translate-y-0.5 hover:border-ink/30"
                       }`}
                     >
@@ -343,8 +338,8 @@ export default function LoginModal({ open, onClose, initialRole = "employee" }: 
             </form>
         </section>
 
-        {/* Loader — covers the card until the dashboard has opened */}
-        <Loader overlay show={status === "loading"} label="Opening your dashboard…" />
+        {/* Loader — brief confirmation feedback while signing in */}
+        <Loader overlay show={status === "loading"} label="Signing you in…" />
       </div>
     </div>,
     document.body,

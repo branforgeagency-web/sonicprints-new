@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -69,8 +70,8 @@ const MONTAGE_FPS = 5.2;
 const TITLE_LEAD = 0.22;
 
 const PALETTE = {
-  light: { bg: "#eeeeee", fg: "#001408" },
-  dark: { bg: "#001408", fg: "#efefef" },
+  light: { bg: THEME_COLORS.surfaceLight, fg: THEME_COLORS.primary },
+  dark: { bg: THEME_COLORS.primary, fg: THEME_COLORS.surfaceGray },
 };
 
 /* ------------------------------------------------------------------ */

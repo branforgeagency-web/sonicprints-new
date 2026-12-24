@@ -12,7 +12,7 @@
   overflow: visible;
   display: block;
   font-size: 6rem;
-  fill: #ffffff;
+  fill: var(--background);
   font-family: var(--font-sans);
   user-select: none;
   -moz-user-select: none;

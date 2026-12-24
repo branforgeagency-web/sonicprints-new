@@ -1,10 +1,10 @@
 import type { StaticImageData } from "next/image";
-import data from "@/data/catalogue.json";
+import data from "@/data/services.json";
 import { PRODUCT_IMAGES } from "./product-images";
 
 /* ------------------------------------------------------------------ */
-/* Official SonicPrints catalogue: all content lives in                */
-/* data/catalogue.json — categories, their shared details, and items.  */
+/* Official SonicPrints services list: all content lives in                */
+/* data/services.json — categories, their shared details, and items.  */
 /* An item may carry its own `details` (overriding the category's).    */
 /* Photos are matched by file name:                                    */
 /*   app/public/images/products/<category-slug>/<product-slug>.webp    */
@@ -132,7 +132,7 @@ export const CATEGORIES: Category[] = (data as CategoryData[]).map((c) => {
 
 export const PRODUCTS: Product[] = CATEGORIES.flatMap((c) => c.products);
 
-/** Home page picks, in catalogue order (photographed items first). */
+/** Home page picks, in services order (photographed items first). */
 export const FEATURED: Product[] = PRODUCTS.filter((p) => p.featured).sort((a, b) => Number(!!b.image) - Number(!!a.image));
 
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);

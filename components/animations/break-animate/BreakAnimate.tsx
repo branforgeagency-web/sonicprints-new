@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { glslColor, THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 
 const FOV = 40;
 const CAM_Z = 10;
@@ -16,9 +17,9 @@ const CARD_STALL_SECONDS = 2.2;
 const MAX_TEXTURE_SIDE = 4096;
 
 const CSS = `
-.bfx{position:relative;width:100%;height:100%;min-height:320px;overflow:hidden;isolation:isolate;background:#f7f4ee;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bfx{position:relative;width:100%;height:100%;min-height:320px;overflow:hidden;isolation:isolate;background:${THEME_COLORS.cream};cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .bfx-stage,.bfx-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bfx-chrome{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:difference;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,32px);font-family:var(--font-poppins),Arial,sans-serif;font-size:clamp(10px,1vw,12px);font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.bfx-chrome{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:difference;color:${THEME_COLORS.white};display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,32px);font-family:var(--font-poppins),Arial,sans-serif;font-size:clamp(10px,1vw,12px);font-weight:500;letter-spacing:.16em;text-transform:uppercase}
 .bfx-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .bfx-mark{font-family:var(--font-poppins),Arial,sans-serif;font-weight:800;font-size:clamp(15px,1.5vw,19px);letter-spacing:0;text-transform:none}
 `;
@@ -116,11 +117,11 @@ void main() {
   // At rest the cut edges read as dark scored lines in the frost.
   col *= 1.0 - crack * 0.42 * (1.0 - so);
   // Bevel catches more light as the shard opens.
-  col += bevel * (1.0 - crack) * (0.05 + 0.35 * so) * vec3(0.92, 0.96, 1.0);
+  col += bevel * (1.0 - crack) * (0.05 + 0.35 * so) * ${glslColor(THEME_COLORS.glassEdge)};
 
   float ndv = clamp(dot(N, V), 0.0, 1.0);
   float fres = pow(1.0 - ndv, 3.0);
-  col += fres * vec3(0.75, 0.88, 1.0) * (0.25 + 0.9 * so);
+  col += fres * ${glslColor(THEME_COLORS.glassFresnel)} * (0.25 + 0.9 * so);
 
   vec3 L = normalize(vec3(-0.45, 0.65, 0.62));
   vec3 H = normalize(L + V);
@@ -222,7 +223,7 @@ function radialBloom(
 ) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color);
-  g.addColorStop(1, "rgba(0,0,0,0)");
+  g.addColorStop(1, withAlpha(THEME_COLORS.black, 0));
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
@@ -232,23 +233,23 @@ function drawFront(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const R = Math.max(W, H);
 
   const g = ctx.createLinearGradient(0, 0, W * 0.35, H);
-  g.addColorStop(0, "#fbf9f5");
-  g.addColorStop(0.5, "#f7f4ee");
-  g.addColorStop(1, "#ebe4d8");
+  g.addColorStop(0, THEME_COLORS.creamHighlight);
+  g.addColorStop(0.5, THEME_COLORS.cream);
+  g.addColorStop(1, THEME_COLORS.creamSand);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  radialBloom(ctx, W * 0.2, H * 0.15, R * 0.6, "rgba(255,255,255,0.55)");
-  radialBloom(ctx, W * 0.85, H * 0.9, R * 0.5, "rgba(189,85,1,0.12)");
+  radialBloom(ctx, W * 0.2, H * 0.15, R * 0.6, withAlpha(THEME_COLORS.white, 0.55));
+  radialBloom(ctx, W * 0.85, H * 0.9, R * 0.5, withAlpha(THEME_COLORS.accent, 0.12));
 
   // Frost grain.
   const rnd = mulberry32(7);
   const dot = Math.max(1, Math.round(u * 1.4));
   const count = Math.min(9000, Math.floor((W * H) / 300));
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = THEME_COLORS.white;
   ctx.globalAlpha = 0.35;
   for (let i = 0; i < count; i++) ctx.fillRect(rnd() * W, rnd() * H, dot, dot);
-  ctx.fillStyle = "#001408";
+  ctx.fillStyle = THEME_COLORS.primary;
   ctx.globalAlpha = 0.06;
   for (let i = 0; i < count; i++) ctx.fillRect(rnd() * W, rnd() * H, dot, dot);
   ctx.globalAlpha = 1;
@@ -260,14 +261,14 @@ function drawFront(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const giant = fitFontSize(ctx, "SONIC PRINTS", 800, DISPLAY_FONT, W * 0.84, H * 0.3);
   ctx.font = `800 ${giant}px ${DISPLAY_FONT}`;
   ctx.filter = `blur(${Math.max(1, giant * 0.035)}px)`;
-  ctx.fillStyle = "rgba(0,20,8,0.28)";
+  ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.28);
   ctx.fillText("SONIC PRINTS", W / 2, cy);
   ctx.filter = "none";
 
   const kicker = Math.max(11 * (H / 900), giant * 0.085);
   ctx.font = `500 ${kicker}px ${MONO_FONT}`;
   ctx.letterSpacing = `${kicker * 0.4}px`;
-  ctx.fillStyle = "rgba(0,20,8,0.6)";
+  ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.6);
   ctx.fillText("HOLD STILL", W / 2, cy - giant * 0.62);
   ctx.letterSpacing = "0px";
 }
@@ -276,18 +277,18 @@ function drawBack(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const R = Math.max(W, H);
 
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#001408");
-  g.addColorStop(0.38, "#06240f");
-  g.addColorStop(0.72, "#5c2b03");
-  g.addColorStop(1, "#bd5501");
+  g.addColorStop(0, THEME_COLORS.primary);
+  g.addColorStop(0.38, THEME_COLORS.primaryEdge);
+  g.addColorStop(0.72, THEME_COLORS.secondaryRust);
+  g.addColorStop(1, THEME_COLORS.secondary);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
   ctx.globalCompositeOperation = "screen";
-  radialBloom(ctx, W * 0.18, H * 0.78, R * 0.55, "rgba(189,85,1,0.35)");
-  radialBloom(ctx, W * 0.78, H * 0.22, R * 0.5, "rgba(255,140,40,0.30)");
-  radialBloom(ctx, W * 0.62, H * 0.86, R * 0.45, "rgba(189,85,1,0.40)");
-  radialBloom(ctx, W * 0.4, H * 0.3, R * 0.35, "rgba(247,244,238,0.10)");
+  radialBloom(ctx, W * 0.18, H * 0.78, R * 0.55, withAlpha(THEME_COLORS.accent, 0.35));
+  radialBloom(ctx, W * 0.78, H * 0.22, R * 0.5, withAlpha(THEME_COLORS.secondaryGlow, 0.30));
+  radialBloom(ctx, W * 0.62, H * 0.86, R * 0.45, withAlpha(THEME_COLORS.accent, 0.40));
+  radialBloom(ctx, W * 0.4, H * 0.3, R * 0.35, withAlpha(THEME_COLORS.cream, 0.10));
   ctx.globalCompositeOperation = "source-over";
 
   ctx.textAlign = "center";
@@ -295,9 +296,9 @@ function drawBack(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const cy = H * 0.53;
   const giant = fitFontSize(ctx, "SONIC PRINTS", 800, DISPLAY_FONT, W * 0.86, H * 0.3);
   ctx.font = `800 ${giant}px ${DISPLAY_FONT}`;
-  ctx.shadowColor = "rgba(189,85,1,0.6)";
+  ctx.shadowColor = withAlpha(THEME_COLORS.accent, 0.6);
   ctx.shadowBlur = giant * 0.25;
-  ctx.fillStyle = "#f7f4ee";
+  ctx.fillStyle = THEME_COLORS.cream;
   ctx.fillText("SONIC PRINTS", W / 2, cy);
   ctx.shadowBlur = 0;
   ctx.shadowColor = "transparent";
@@ -306,14 +307,14 @@ function drawBack(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const kicker = Math.max(11 * (H / 900), giant * 0.085);
   ctx.font = `500 ${kicker}px ${MONO_FONT}`;
   ctx.letterSpacing = `${kicker * 0.4}px`;
-  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  ctx.fillStyle = withAlpha(THEME_COLORS.white, 0.78);
   ctx.fillText("LOOK CLOSER", W / 2, cy - giant * 0.62);
 
   const sub = kicker * 0.9;
   const subY = cy + giant * 0.62;
   ctx.font = `400 ${sub}px ${MONO_FONT}`;
   ctx.letterSpacing = `${sub * 0.18}px`;
-  ctx.fillStyle = "rgba(255,255,255,0.62)";
+  ctx.fillStyle = withAlpha(THEME_COLORS.white, 0.62);
   ctx.fillText("A fault line runs beneath every calm surface", W / 2, subY);
   ctx.letterSpacing = "0px";
 
@@ -321,9 +322,9 @@ function drawBack(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const lineW = Math.min(W * 0.5, giant * 3);
   const lineY = subY + sub * 1.8;
   const lg = ctx.createLinearGradient(W / 2 - lineW / 2, 0, W / 2 + lineW / 2, 0);
-  lg.addColorStop(0, "rgba(255,255,255,0)");
-  lg.addColorStop(0.5, "rgba(255,255,255,0.7)");
-  lg.addColorStop(1, "rgba(255,255,255,0)");
+  lg.addColorStop(0, withAlpha(THEME_COLORS.white, 0));
+  lg.addColorStop(0.5, withAlpha(THEME_COLORS.white, 0.7));
+  lg.addColorStop(1, withAlpha(THEME_COLORS.white, 0));
   ctx.strokeStyle = lg;
   ctx.lineWidth = Math.max(1, H / 900);
   ctx.beginPath();
@@ -406,7 +407,7 @@ export default function BreakAnimate() {
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x001408, 1);
+    renderer.setClearColor(THEME_HEX.primary, 1);
     stage.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();

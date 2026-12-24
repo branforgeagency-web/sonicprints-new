@@ -47,7 +47,7 @@ export default function ProductMedia({
       />
       <span
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(rgba(247,244,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(247,244,238,0.05)_1px,transparent_1px)] bg-[size:24px_24px]"
+        className="absolute inset-0 bg-[linear-gradient(color-mix(in_srgb,var(--brand-cream)_5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--brand-cream)_5%,transparent)_1px,transparent_1px)] bg-[size:24px_24px]"
       />
       {!compact && label && (
         <span className="absolute top-[9%] left-[9%] max-w-[80%] font-mono text-[10px] tracking-[0.16em] text-cream/45 uppercase">

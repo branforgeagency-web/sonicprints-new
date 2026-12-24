@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { CrewMember } from "@/lib/site";
+import { THEME_COLORS, THEME_HEX, withAlpha } from "@/theme";
 import { roundedCard, type CardParts } from "./card";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { FONT, labelTexture, wrapText, type Painter } from "./textures";
@@ -11,9 +12,9 @@ import { FONT, labelTexture, wrapText, type Painter } from "./textures";
 /* Card artwork                                                        */
 /* ------------------------------------------------------------------ */
 
-const INK = "#001408";
-const ACCENT = "#bd5501";
-const CREAM = "#f7f4ee";
+const INK = THEME_COLORS.primary;
+const ACCENT = THEME_COLORS.secondary;
+const CREAM = THEME_COLORS.cream;
 const TEX_W = 640;
 const TEX_H = 914;
 
@@ -22,7 +23,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 function paintFront(m: CrewMember, i: number, total: number): Painter {
   return (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, w * 0.4, h);
-    g.addColorStop(0, "#0a2a16");
+    g.addColorStop(0, THEME_COLORS.primaryMid);
     g.addColorStop(1, INK);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
@@ -34,7 +35,7 @@ function paintFront(m: CrewMember, i: number, total: number): Painter {
       const r = w * 0.27 + ring * w * 0.035;
       const dots = 26 + ring * 7;
       const size = Math.max(1.2, 5.5 - ring * 0.7);
-      ctx.fillStyle = `rgba(189,85,1,${0.55 - ring * 0.07})`;
+      ctx.fillStyle = withAlpha(THEME_COLORS.accent, 0.55 - ring * 0.07);
       for (let d = 0; d < dots; d++) {
         const a = (d / dots) * Math.PI * 2 + ring * 0.2;
         ctx.beginPath();
@@ -45,7 +46,7 @@ function paintFront(m: CrewMember, i: number, total: number): Painter {
 
     // Avatar disc with the member's initial.
     const disc = ctx.createRadialGradient(cx - w * 0.08, cy - w * 0.08, w * 0.02, cx, cy, w * 0.25);
-    disc.addColorStop(0, "#e2731b");
+    disc.addColorStop(0, THEME_COLORS.secondaryBright);
     disc.addColorStop(1, ACCENT);
     ctx.fillStyle = disc;
     ctx.beginPath();
@@ -59,7 +60,7 @@ function paintFront(m: CrewMember, i: number, total: number): Painter {
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "rgba(247,244,238,0.55)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.55);
     ctx.font = `500 ${w * 0.04}px ${FONT}`;
     ctx.fillText(`${pad2(i + 1)} / ${pad2(total)}`, w * 0.08, h * 0.07);
     ctx.textAlign = "right";
@@ -72,7 +73,7 @@ function paintFront(m: CrewMember, i: number, total: number): Painter {
     ctx.fillStyle = ACCENT;
     ctx.font = `700 ${w * 0.05}px ${FONT}`;
     ctx.fillText(m.role.toUpperCase(), w * 0.08, h * 0.9);
-    ctx.fillStyle = "rgba(247,244,238,0.4)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.4);
     ctx.font = `500 ${w * 0.034}px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillText("TAP TO FLIP ↻", w * 0.92, h * 0.955);
@@ -91,13 +92,13 @@ function paintBack(m: CrewMember): Painter {
     ctx.fillStyle = INK;
     ctx.font = `800 ${w * 0.085}px ${FONT}`;
     const end = wrapText(ctx, m.does, w * 0.08, h * 0.22, w * 0.84, w * 0.1);
-    ctx.fillStyle = "rgba(0,20,8,0.15)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.15);
     ctx.fillRect(w * 0.08, end + h * 0.02, w * 0.84, 2);
-    ctx.fillStyle = "rgba(0,20,8,0.6)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.6);
     ctx.font = `500 ${w * 0.042}px ${FONT}`;
     wrapText(ctx, m.stages, w * 0.08, end + h * 0.08, w * 0.84, w * 0.055);
     // Big faded initial as a watermark.
-    ctx.fillStyle = "rgba(189,85,1,0.12)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.accent, 0.12);
     ctx.font = `900 ${w * 0.62}px ${FONT}`;
     ctx.fillText(m.name[0], w * 0.48, h * 0.97);
     ctx.fillStyle = INK;
@@ -186,12 +187,12 @@ export default function CrewScene({ crew, controlsRef, className = "" }: Props) 
     return mountStage(
       host,
       ({ scene, camera, reduced }) => {
-        scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-        const key = new THREE.DirectionalLight(0xffffff, 1.4);
+        scene.add(new THREE.AmbientLight(THEME_HEX.white, 0.9));
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 1.4);
         key.position.set(-4, 6, 8);
         scene.add(key);
         // A warm light that follows the cursor so a highlight sweeps across the cards.
-        const spot = new THREE.PointLight(0xffb27a, 26, 14, 1.4);
+        const spot = new THREE.PointLight(THEME_HEX.secondarySpot, 26, 14, 1.4);
         spot.position.set(0, 0, 4);
         scene.add(spot);
 

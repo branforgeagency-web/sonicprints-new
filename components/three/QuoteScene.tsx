@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { THEME_HEX } from "@/theme";
 import { PAINT } from "./painters";
 import { BRAND, disposeTree, mountStage } from "./stage";
 import { labelTexture, type Painter } from "./textures";
@@ -37,8 +38,8 @@ export default function QuoteScene({ className = "" }: { className?: string }) {
         const std = (opts: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.55, ...opts });
 
         /* lights */
-        scene.add(new THREE.HemisphereLight(0xfff4e6, 0x001408, 1.4));
-        const key = new THREE.DirectionalLight(0xffffff, 2.2);
+        scene.add(new THREE.HemisphereLight(THEME_HEX.creamTint, THEME_HEX.primary, 1.4));
+        const key = new THREE.DirectionalLight(THEME_HEX.white, 2.2);
         key.position.set(4, 6, 8);
         scene.add(key);
         const glow = new THREE.PointLight(BRAND.accent, 40, 18, 1.6);
@@ -112,7 +113,7 @@ export default function QuoteScene({ className = "" }: { className?: string }) {
           new THREE.BoxGeometry(1.5, 1.7, 0.18),
           std({ map: tex(512, 580, PAINT.tote), roughness: 0.95 }),
         );
-        const strapMat = std({ color: 0xe6dccb, roughness: 0.95 });
+        const strapMat = std({ color: THEME_HEX.creamStrap, roughness: 0.95 });
         for (const x of [-0.35, 0.35]) {
           const strap = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 10, 32, Math.PI), strapMat);
           strap.position.set(x, 0.85, 0);
@@ -124,7 +125,7 @@ export default function QuoteScene({ className = "" }: { className?: string }) {
         /* roll-up banner */
         const banner = new THREE.Group();
         const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3.3), std({ map: tex(400, 1100, PAINT.banner), side: THREE.DoubleSide }));
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.3), std({ color: 0x2a2f2c, metalness: 0.6, roughness: 0.35 }));
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.3), std({ color: THEME_HEX.bannerFoot, metalness: 0.6, roughness: 0.35 }));
         foot.position.y = -1.72;
         banner.add(sheet, foot);
         add(banner, [3.1, -0.4, -1.8], [0, -0.45, 0.04], 0.6);

@@ -1,3 +1,4 @@
+import { THEME_COLORS, withAlpha } from "@/theme";
 import { FONT, type Painter } from "./textures";
 
 /* ------------------------------------------------------------------ */
@@ -5,9 +6,9 @@ import { FONT, type Painter } from "./textures";
 /* Shared by the quote scene and the home hero.                       */
 /* ------------------------------------------------------------------ */
 
-const INK = "#001408";
-const ACCENT = "#bd5501";
-const CREAM = "#f7f4ee";
+const INK = THEME_COLORS.primary;
+const ACCENT = THEME_COLORS.secondary;
+const CREAM = THEME_COLORS.cream;
 
 const wordmark = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) => {
   ctx.fillStyle = color;
@@ -23,7 +24,7 @@ export const PAINT: Record<string, Painter> = {
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, w, h);
     wordmark(ctx, w * 0.08, h * 0.42, h * 0.2, CREAM);
-    ctx.fillStyle = "rgba(247,244,238,0.65)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.cream, 0.65);
     ctx.font = `500 ${h * 0.065}px ${FONT}`;
     ctx.fillText("WE DON'T JUST PRINT. WE BUILD BRANDS.", w * 0.08, h * 0.86);
     ctx.fillStyle = ACCENT;
@@ -58,7 +59,7 @@ export const PAINT: Record<string, Painter> = {
     wordmark(ctx, w * 0.16, h * 0.5, h * 0.16, CREAM);
   },
   tote: (ctx, w, h) => {
-    ctx.fillStyle = "#efe7d8";
+    ctx.fillStyle = THEME_COLORS.creamTote;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = INK;
     ctx.beginPath();
@@ -96,7 +97,7 @@ export const PAINT: Record<string, Painter> = {
     ctx.fillText("SP", w / 2, h / 2 + w * 0.02);
   },
   tshirt: (ctx, w, h) => {
-    ctx.fillStyle = "#f1eee7";
+    ctx.fillStyle = THEME_COLORS.creamSoft;
     ctx.fillRect(0, 0, w, h);
     // Chest print, centred a little high.
     ctx.fillStyle = INK;
@@ -117,7 +118,7 @@ export const PAINT: Record<string, Painter> = {
   notebook: (ctx, w, h) => {
     ctx.fillStyle = ACCENT;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(0,20,8,0.18)";
+    ctx.fillStyle = withAlpha(THEME_COLORS.ink, 0.18);
     ctx.fillRect(0, 0, w * 0.06, h);
     ctx.fillStyle = CREAM;
     ctx.font = `900 ${w * 0.15}px ${FONT}`;

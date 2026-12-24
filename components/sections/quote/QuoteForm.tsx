@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { CONTACT, KITS, QUOTE_SLA, mailtoLink, whatsappLink } from "@/lib/site";
+import { THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -150,7 +151,7 @@ function Field({
 }
 
 const inputClass = (invalid?: boolean) =>
-  `w-full rounded-2xl border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink/35 outline-none transition-[border-color,box-shadow] duration-300 focus:border-ink focus:shadow-[0_0_0_4px_rgba(189,85,1,0.15)] ${
+  `w-full rounded-2xl border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink/35 outline-none transition-[border-color,box-shadow] duration-300 focus:border-ink focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand-accent)_15%,transparent)] ${
     invalid ? "border-accent" : "border-ink/15"
   }`;
 
@@ -208,10 +209,10 @@ export default function QuoteForm({ initialNeeds = [], initialType = "B2B" }: { 
 
   if (sent) {
     return (
-      <div className="relative overflow-hidden rounded-[32px] bg-white p-8 text-center shadow-[0_40px_80px_-40px_rgba(0,20,8,0.35)] sm:p-12" role="status">
+      <div className="relative overflow-hidden rounded-[32px] bg-white p-8 text-center shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--brand-ink)_35%,transparent)] sm:p-12" role="status">
         <svg viewBox="0 0 80 80" className="mx-auto h-20 w-20" aria-hidden="true">
-          <circle cx="40" cy="40" r="36" fill="none" stroke="#bd5501" strokeWidth="4" strokeDasharray="227" strokeDashoffset="227" className="animate-[quote-draw_0.9s_ease-out_forwards]" />
-          <path d="M25 41 l10 10 l20 -22" fill="none" stroke="#001408" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="50" strokeDashoffset="50" className="animate-[quote-draw_0.5s_ease-out_0.7s_forwards]" />
+          <circle cx="40" cy="40" r="36" fill="none" stroke={THEME_COLORS.secondary} strokeWidth="4" strokeDasharray="227" strokeDashoffset="227" className="animate-[quote-draw_0.9s_ease-out_forwards]" />
+          <path d="M25 41 l10 10 l20 -22" fill="none" stroke={THEME_COLORS.primary} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="50" strokeDashoffset="50" className="animate-[quote-draw_0.5s_ease-out_0.7s_forwards]" />
         </svg>
         <h3 className="mt-6 text-3xl font-extrabold tracking-[-0.03em] text-ink">Request ready to send.</h3>
         <p className="mx-auto mt-3 max-w-sm leading-relaxed text-ink/70">
@@ -244,14 +245,14 @@ export default function QuoteForm({ initialNeeds = [], initialType = "B2B" }: { 
     <form
       noValidate
       onSubmit={onSubmit}
-      className="relative space-y-6 rounded-[32px] bg-white/90 p-6 shadow-[0_40px_80px_-40px_rgba(0,20,8,0.35)] ring-1 ring-ink/5 backdrop-blur-xl sm:p-9"
+      className="relative space-y-6 rounded-[32px] bg-white/90 p-6 shadow-[0_40px_80px_-40px_color-mix(in_srgb,var(--brand-ink)_35%,transparent)] ring-1 ring-ink/5 backdrop-blur-xl sm:p-9"
     >
       <div>
         <p className="mb-3 text-sm font-semibold text-ink">Who is this for?</p>
         <div role="radiogroup" aria-label="Quote type" className="relative grid grid-cols-2 gap-1 rounded-[22px] bg-ink/[0.05] p-1">
           <span
             aria-hidden="true"
-            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-6px)] rounded-[18px] bg-ink shadow-[0_10px_24px_-12px_rgba(0,20,8,0.6)] transition-transform duration-500 ${EASE} ${
+            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-6px)] rounded-[18px] bg-ink shadow-[0_10px_24px_-12px_color-mix(in_srgb,var(--brand-ink)_60%,transparent)] transition-transform duration-500 ${EASE} ${
               form.type === "B2C" ? "translate-x-[calc(100%+4px)]" : ""
             }`}
           />

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BRAND, THEME_HEX } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Shared Three.js stage: renderer, camera, sizing, pointer, loop      */
@@ -16,6 +17,8 @@ export interface StageContext {
 export interface StageScene {
   update?: (elapsed: number, dt: number) => void;
   resize?: (width: number, height: number) => void;
+  /** Draw the frame yourself (e.g. through post-processing); defaults to renderer.render(scene, camera). */
+  render?: () => void;
   dispose: () => void;
 }
 
@@ -42,7 +45,7 @@ export function mountStage(
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: clearColor === undefined });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  if (clearColor === undefined) renderer.setClearColor(0x000000, 0);
+  if (clearColor === undefined) renderer.setClearColor(THEME_HEX.black, 0);
   else renderer.setClearColor(clearColor, 1);
   const canvas = renderer.domElement;
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -56,6 +59,7 @@ export function mountStage(
   const target = new THREE.Vector2();
   const ctx: StageContext = { renderer, scene, camera, pointer, reduced };
   const stage = build(ctx);
+  const draw = () => (stage.render ? stage.render() : renderer.render(scene, camera));
 
   const resize = () => {
     const w = Math.max(1, host.clientWidth);
@@ -64,7 +68,7 @@ export function mountStage(
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     stage.resize?.(w, h);
-    if (reduced) renderer.render(scene, camera);
+    if (reduced) draw();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -96,12 +100,12 @@ export function mountStage(
     elapsed += dt;
     pointer.lerp(target, 1 - Math.exp(-dt * pointerEase));
     stage.update?.(elapsed, dt);
-    renderer.render(scene, camera);
+    draw();
   };
 
   if (reduced) {
     stage.update?.(0, 0);
-    renderer.render(scene, camera);
+    draw();
   } else {
     raf = requestAnimationFrame(tick);
   }
@@ -132,8 +136,4 @@ export function disposeTree(root: THREE.Object3D) {
 }
 
 /** Brand palette as numbers for Three.js. */
-export const BRAND = {
-  ink: 0x001408,
-  accent: 0xbd5501,
-  cream: 0xf7f4ee,
-} as const;
+export { BRAND };

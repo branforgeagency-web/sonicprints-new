@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CategoryVideo } from "@/components/ui";
+import { CATEGORY_VIDEOS } from "@/lib/category-videos";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { BRAND_CARD_THEMES, THEME_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -18,14 +21,12 @@ export interface StackCard {
   cta: string;
   background: string;
   color: string;
+  /** Looping background video for the card (public/videos). */
+  video?: string;
 }
 
 /** Card colours rotate through the brand palette: ink, cream, accent. */
-const PALETTE = [
-  { background: "#001408", color: "#f7f4ee" },
-  { background: "#f7f4ee", color: "#001408" },
-  { background: "#bd5501", color: "#f7f4ee" },
-];
+const PALETTE = BRAND_CARD_THEMES;
 
 export const CARDS: StackCard[] = CATEGORIES.map((c, i) => ({
   number: c.number,
@@ -34,13 +35,14 @@ export const CARDS: StackCard[] = CATEGORIES.map((c, i) => ({
   description: c.description,
   href: `/categories/${c.slug}`,
   cta: `View ${c.products.length} products`,
+  video: CATEGORY_VIDEOS[c.slug],
   ...PALETTE[i % PALETTE.length],
 }));
 
 const HERO = {
   lines: ["Print", "Without", "Limits"],
   subtitle: `${CATEGORIES.length} categories, ${PRODUCTS.length}+ products — everything your brand needs, printed on anything you need.`,
-  background: "#bd5501",
+  background: THEME_COLORS.secondary,
 };
 
 /* ------------------------------------------------------------------ */
@@ -67,6 +69,18 @@ const ENTER = {
 };
 
 const FONT_STACK = "var(--font-sans)";
+
+/** localStorage key: the first-visit "click to explore" guide has been dismissed. */
+const GUIDE_KEY = "sp-cards-guide";
+
+const readGuideSeen = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(GUIDE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -149,6 +163,30 @@ export default function StackedCards() {
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const [step, setStep] = useState(0);
+  // Never rendered before a card is in place (step 0 on server + first client render), so no hydration mismatch.
+  const [guideSeen, setGuideSeen] = useState(readGuideSeen);
+  const showGuide = step >= 1 && !guideSeen;
+
+  const dismissGuide = () => {
+    setGuideSeen(true);
+    try {
+      window.localStorage.setItem(GUIDE_KEY, "1");
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!showGuide) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setGuideSeen(true);
+        try {
+          window.localStorage.setItem(GUIDE_KEY, "1");
+        } catch {}
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showGuide]);
 
   /** Smooth-scroll the page so `target` (0 = hero) is the card in place. */
   const goTo = (target: number) => {
@@ -301,7 +339,27 @@ export default function StackedCards() {
             style={{ zIndex: i + 1, background: card.background, color: card.color, ["--card-bg" as string]: card.background }}
             aria-label={`${card.title} — ${card.cta}`}
           >
-            <div className="flex items-start justify-between gap-6">
+            {/* Background video under a wash of the card colour (keeps the type readable) */}
+            {card.video && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <CategoryVideo
+                  src={card.video}
+                  label={card.title}
+                  // Only the card in place and the one sliding in play; neighbours buffer ahead.
+                  play={i === step - 1 || i === step}
+                  load={Math.abs(i - step) <= 2}
+                  className="scale-[1.02] transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
+                />
+                <span
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(180deg, color-mix(in srgb, ${card.background} 58%, transparent) 0%, color-mix(in srgb, ${card.background} 72%, transparent) 50%, color-mix(in srgb, ${card.background} 92%, transparent) 100%)`,
+                  }}
+                />
+              </span>
+            )}
+
+            <div className="relative flex items-start justify-between gap-6">
               <p className="pt-2 font-mono text-xs tracking-[0.2em] uppercase md:text-sm">{card.kicker}</p>
               <span
                 className="text-[clamp(48px,9vw,150px)] leading-[0.8] tracking-[-0.06em]"
@@ -313,13 +371,13 @@ export default function StackedCards() {
             </div>
 
             <h3
-              className="max-w-[16ch] pr-14 text-[clamp(38px,10vw,64px)] md:pr-24 leading-[0.88] tracking-[-0.06em] uppercase md:text-[clamp(56px,7vw,124px)]"
+              className="relative max-w-[16ch] pr-14 text-[clamp(38px,10vw,64px)] md:pr-24 leading-[0.88] tracking-[-0.06em] uppercase md:text-[clamp(56px,7vw,124px)]"
               style={{ fontFamily: FONT_STACK, fontWeight: 900 }}
             >
               {card.title}
             </h3>
 
-            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               {/* fills with the text colour on hover; its text switches to the card colour */}
               <span className="inline-flex items-center gap-3 self-start rounded-full border-2 border-current px-5 py-2.5 text-sm font-semibold transition-[background-color] duration-300 group-hover:bg-current">
                 <span className="transition-colors duration-300 group-hover:[color:var(--card-bg)]">{card.cta}</span>
@@ -332,11 +390,53 @@ export default function StackedCards() {
           </Link>
         ))}
 
+        {/* First-visit guide: shows once when the first card lands; any click / tap / Esc hides it */}
+        {showGuide && (
+          <button
+            type="button"
+            onClick={dismissGuide}
+            aria-label="Click a card to explore its products. Click anywhere to close this tip."
+            className="absolute inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center gap-6 bg-[color-mix(in_srgb,var(--brand-ink)_62%,transparent)] px-6 text-center text-white backdrop-blur-[3px] animate-[guide-fade_0.5s_ease-out_both] motion-reduce:animate-none"
+          >
+            {/* Gesture hint: tapping finger with soft white touch ripples */}
+            <span aria-hidden="true" className="relative grid h-24 w-24 place-items-center">
+              <span className="absolute inset-0 rounded-full border border-white/50 animate-[guide-ripple_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
+              <span className="absolute inset-0 rounded-full border border-white/30 animate-[guide-ripple_1.8s_0.6s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:hidden" />
+              <span className="absolute inset-5 rounded-full border border-white/25 bg-white/10" />
+              <svg
+                viewBox="0 0 24 24"
+                className="relative h-10 w-10 translate-x-2 translate-y-2 animate-[guide-tap_1.8s_cubic-bezier(0.22,1,0.36,1)_infinite] motion-reduce:animate-none"
+                fill="currentColor"
+              >
+                <path d="M9 2.5a1.5 1.5 0 0 1 1.5 1.5v6.6l.9-.13a1.5 1.5 0 0 1 1.6 1.03l.08-.01a1.5 1.5 0 0 1 1.62 1.02 1.5 1.5 0 0 1 1.8 1.47V18a4 4 0 0 1-4 4h-1.6a4 4 0 0 1-3.2-1.6l-3.3-4.4a1.5 1.5 0 0 1 2.3-1.9l.8.9V4A1.5 1.5 0 0 1 9 2.5Z" />
+              </svg>
+            </span>
+
+            <span className="flex flex-col items-center gap-2.5">
+              <span
+                className="text-[clamp(18px,2.2vw,26px)] leading-tight tracking-[-0.01em] animate-[guide-slide_0.8s_0.15s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+                style={{ fontFamily: FONT_STACK, fontWeight: 500 }}
+              >
+                <span className="[@media(hover:none)]:hidden">Click</span>
+                <span className="hidden [@media(hover:none)]:inline">Tap</span> a card to explore products
+              </span>
+              <span className="max-w-xs text-sm leading-snug text-white/65 animate-[guide-slide_0.8s_0.28s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+                Scroll to flip through all {CARDS.length} categories.
+              </span>
+            </span>
+
+            <span className="absolute bottom-[clamp(24px,6vh,56px)] left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.22em] whitespace-nowrap text-white/50 uppercase animate-[guide-fade_0.6s_0.6s_ease-out_both] motion-reduce:animate-none">
+              <span className="[@media(hover:none)]:hidden">Click</span>
+              <span className="hidden [@media(hover:none)]:inline">Tap</span> anywhere to continue
+            </span>
+          </button>
+        )}
+
         {/* Navigation rail — takes the colour of whatever is in place */}
         <nav
           aria-label="Card navigation"
           className="absolute top-1/2 right-3 z-[60] flex -translate-y-1/2 flex-col items-center gap-2 transition-colors duration-500 sm:right-5 md:right-8"
-          style={{ color: step === 0 ? "#f7f4ee" : CARDS[step - 1].color }}
+          style={{ color: step === 0 ? THEME_COLORS.cream : CARDS[step - 1].color }}
         >
           <RailButton
             icon="first"

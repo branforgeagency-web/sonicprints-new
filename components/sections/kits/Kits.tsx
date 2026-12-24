@@ -8,17 +8,14 @@ import { CtaBand, Reveal } from "@/components/ui";
 import type { Kit } from "@/lib/kits";
 import { CATEGORIES, PRODUCTS } from "@/lib/products";
 import { whatsappLink } from "@/lib/site";
+import { BRAND_CARD_THEMES } from "@/theme";
 
 const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 /** Auto-advance until the visitor interacts. */
 const AUTO_MS = 4500;
-const THEMES = [
-  { background: "#001408", color: "#f7f4ee" },
-  { background: "#f7f4ee", color: "#001408" },
-  { background: "#bd5501", color: "#f7f4ee" },
-];
+const THEMES = BRAND_CARD_THEMES;
 
-/** The catalogue categories as ring cards: name, description and a few of their products. */
+/** The service categories as ring cards: name, description and a few of their products. */
 const RING: (Kit & { count: number })[] = CATEGORIES.map((c, i) => ({
   slug: c.slug,
   number: c.number,
@@ -60,8 +57,8 @@ export default function Kits() {
 
   return (
     <>
-      {/* 3D carousel */}
-      <section
+      {/* 3D carousel (commented out) */}
+      {/* <section
         ref={heroRef}
         aria-roledescription="carousel"
         aria-label="Sonic Prints product categories"
@@ -69,7 +66,7 @@ export default function Kits() {
         className="relative h-svh min-h-[640px] overflow-hidden bg-ink text-cream"
       >
         <KitRingScene kits={RING} label="CATEGORY" activeRef={activeRef} onSelect={select} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,20,8,0.9),transparent_45%)] md:bg-[radial-gradient(ellipse_at_left,rgba(0,20,8,0.9),transparent_60%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--brand-ink)_90%,transparent),transparent_45%)] md:bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--brand-ink)_90%,transparent),transparent_60%)]" />
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between site-gutter pt-28 pb-[clamp(20px,5vh,64px)] md:pt-36">
           <div>
@@ -78,18 +75,18 @@ export default function Kits() {
               {N} categories · {PRODUCTS.length}+ products
             </p>
             <h1 className="max-w-xl text-[clamp(32px,min(5.5vw,9vh),84px)] leading-[0.92] font-extrabold tracking-[-0.05em]">
-              Everything your brand needs, <span className="text-accent">in one catalogue.</span>
+              Everything your brand needs, <span className="text-accent">in one place.</span>
             </h1>
-          </div>
+          </div> */}
 
           {/* Active kit */}
-          <div className="pointer-events-auto w-full max-w-[460px]">
+          {/* <div className="pointer-events-auto w-full max-w-[460px]">
             <div key={kit.slug} className="animate-[kit-in_0.7s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none" aria-live="polite">
               <p className="font-mono text-xs tracking-[0.2em] text-cream/55 uppercase">
                 Category {kit.number} / {String(N).padStart(2, "0")}
-              </p>
+              </p> */}
               {/* Fixed-height slots so a two-line title never pushes the controls off screen. */}
-              <h2 className="mt-2 line-clamp-2 min-h-[1.9em] text-[clamp(28px,min(4vw,6vh),52px)] leading-[0.95] font-extrabold tracking-[-0.04em]">
+              {/* <h2 className="mt-2 line-clamp-2 min-h-[1.9em] text-[clamp(28px,min(4vw,6vh),52px)] leading-[0.95] font-extrabold tracking-[-0.04em]">
                 {kit.title}
               </h2>
               <p className="mt-3 hidden min-h-[3.25em] leading-relaxed text-cream/75 sm:line-clamp-2">{kit.description}</p>
@@ -127,10 +124,10 @@ export default function Kits() {
                 ))}
               </div>
               <span className="hidden text-xs text-cream/45 sm:inline">Drag to spin · click a card</span>
-            </div>
+            </div> */}
 
             {/* Progress dots */}
-            <div className="mt-5 flex gap-1.5" role="tablist" aria-label="Choose a category">
+            {/* <div className="mt-5 flex gap-1.5" role="tablist" aria-label="Choose a category">
               {RING.map((k, i) => (
                 <button
                   key={k.slug}
@@ -147,7 +144,7 @@ export default function Kits() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* All kits */}
       <section className="bg-cream site-gutter pt-[clamp(80px,10vw,150px)] pb-[clamp(48px,6vw,80px)] text-ink">
@@ -156,7 +153,7 @@ export default function Kits() {
             <div>
               <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-accent uppercase">
                 <span className="h-px w-8 bg-current" />
-                The full catalogue
+                All our services
               </p>
               <h2 className="max-w-2xl text-[clamp(36px,5.5vw,76px)] leading-[0.95] font-extrabold tracking-[-0.045em]">Browse by category.</h2>
             </div>
@@ -165,7 +162,7 @@ export default function Kits() {
         </div>
       </section>
 
-      <section id="catalogue" aria-label="Product categories">
+      <section id="services" aria-label="Product categories">
         <StackedCards />
       </section>
 

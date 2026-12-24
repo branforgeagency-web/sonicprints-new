@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useReveal } from "@/components/hooks/useReveal";
+import { REVIEW_AVATAR_COLORS } from "@/theme";
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -76,7 +77,7 @@ const ROW_B = REVIEWS.slice(4).concat(REVIEWS.slice(1, 3));
 
 const SLIDE_MS = 7000;
 const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
-const AVATAR_COLORS = ["#bd5501", "#001408", "#8a3e01", "#1f4a2e", "#d9741f", "#0b2d17"];
+const AVATAR_COLORS = REVIEW_AVATAR_COLORS;
 
 /* ------------------------------------------------------------------ */
 /* Small pieces                                                        */
@@ -170,12 +171,12 @@ function ReviewCard({ review, index }: { review: Review; index: number }) {
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
-        className="group relative flex h-full w-[min(78vw,360px)] flex-col justify-between gap-6 overflow-hidden rounded-[28px] border border-ink/10 bg-white p-6 shadow-[0_1px_0_rgba(0,20,8,0.04)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] hover:shadow-[0_30px_60px_-30px_rgba(0,20,8,0.45)] motion-reduce:[transform:none] sm:p-7"
+        className="group relative flex h-full w-[min(78vw,360px)] flex-col justify-between gap-6 overflow-hidden rounded-[28px] border border-ink/10 bg-white p-6 shadow-[0_1px_0_color-mix(in_srgb,var(--brand-ink)_4%,transparent)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] hover:shadow-[0_30px_60px_-30px_color-mix(in_srgb,var(--brand-ink)_45%,transparent)] motion-reduce:[transform:none] sm:p-7"
       >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ background: "radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(189,85,1,0.12), transparent 55%)" }}
+          style={{ background: "radial-gradient(circle at var(--gx,50%) var(--gy,50%), color-mix(in srgb, var(--brand-accent) 12%, transparent), transparent 55%)" }}
         />
         <div className="relative flex items-center justify-between">
           <Stars className="text-accent" />
@@ -251,7 +252,7 @@ export default function Reviews() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(520px circle at var(--sx) var(--sy), rgba(189,85,1,0.10), transparent 70%)" }}
+        style={{ background: "radial-gradient(520px circle at var(--sx) var(--sy), color-mix(in srgb, var(--brand-accent) 10%, transparent), transparent 70%)" }}
       />
 
       <div className="relative site-gutter">

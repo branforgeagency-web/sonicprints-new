@@ -1,21 +1,25 @@
 
 @import "tailwindcss";
 
-/* Brand theme — #001408 for text / dark surfaces, #bd5501 as the accent. */
-:root {
-  --brand-ink: #001408;
-  --brand-accent: #bd5501;
-  --brand-cream: #f7f4ee;
-  --background: #ffffff;
-  --foreground: var(--brand-ink);
-}
+/*
+ * Colours: NONE are defined here. Every value comes from theme/colors.ts
+ * (THEME_CSS_VARS), set as an inline style on <html> in app/layout.tsx:
+ * --brand-ink / --brand-accent / --brand-cream / --brand-white / --brand-black,
+ * --background / --foreground, --surface-muted, --studio-*, --d-*.
+ * For transparency use Tailwind modifiers (text-ink/55) or
+ * color-mix(in srgb, var(--brand-ink) 55%, transparent) — never rgba()/hex.
+ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--brand-ink);
+  --color-secondary: var(--brand-accent);
   --color-ink: var(--brand-ink);
   --color-accent: var(--brand-accent);
   --color-cream: var(--brand-cream);
+  --color-white: var(--brand-white);
+  --color-black: var(--brand-black);
 
   /* Roboto (app/public/fonts/Roboto) is the only typeface across the site. */
   --font-sans: var(--font-roboto), Arial, Helvetica, sans-serif;
@@ -48,6 +52,60 @@ body {
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+/* Services "Browse by category" first-visit guide */
+@keyframes guide-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes guide-slide {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes guide-tap {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(-6px, -6px) scale(1);
+  }
+  55% {
+    transform: translate(-6px, -6px) scale(0.86);
+  }
+  70% {
+    transform: translate(-6px, -6px) scale(1);
+  }
+}
+
+@keyframes guide-ripple {
+  0%,
+  50% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  56% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 
@@ -160,6 +218,98 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- Immersive hero (HeroStage) ---------- */
+
+/* copy waits under the loader, then plays its entrance */
+[data-intro="loading"] .hero-copy *,
+[data-intro="loading"] .hero-hint * {
+  animation-play-state: paused !important;
+}
+
+/* scroll-linked: --hp (0..1) is set by HeroStage */
+.hero-copy {
+  opacity: calc(1 - var(--hp, 0) * 2.6);
+  transform: translate3d(0, calc(var(--hp, 0) * -22vh), 0) scale(calc(1 - var(--hp, 0) * 0.08));
+  filter: blur(calc(var(--hp, 0) * 14px));
+  transform-origin: left center;
+  will-change: transform, opacity, filter;
+}
+.hero-scrim {
+  opacity: calc(1 - var(--hp, 0) * 2.2);
+}
+/* second half of the pin: the press recedes and dims while the About sheet covers it */
+.hero-depth {
+  transform: scale(calc(1 - var(--hp2, 0) * 0.07)) translate3d(0, calc(var(--hp2, 0) * -4vh), 0);
+  transform-origin: 50% 35%;
+  will-change: transform;
+}
+.hero-shade {
+  opacity: calc(var(--hp2, 0) * 0.75);
+}
+.hero-hint {
+  display: none;
+  opacity: calc(1 - var(--hp, 0) * 8);
+}
+@media (width >= 768px) {
+  .hero-hint {
+    display: block;
+  }
+}
+.hero-hint-dot {
+  animation: hero-hint 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hero-hint {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(340%);
+  }
+}
+
+/* loader: wordmark fills like ink, then the curtain lifts with a ragged edge */
+.hero-loader-word {
+  position: relative;
+  display: inline-block;
+}
+.hero-loader-ghost {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--brand-cream) 18%, transparent);
+}
+.hero-loader-fill {
+  position: absolute;
+  inset: 0;
+  color: var(--brand-white);
+}
+.hero-loader {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.hero-loader.is-leaving {
+  clip-path: inset(0 0 100% 0);
+}
+.hero-loader.is-leaving > * {
+  transition:
+    transform 0.9s cubic-bezier(0.77, 0, 0.18, 1),
+    opacity 0.6s;
+  transform: translateY(-12vh);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-depth {
+    transform: none;
+  }
+  .hero-shade {
+    opacity: 0;
+  }
+  .hero-copy,
+  .hero-scrim {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 

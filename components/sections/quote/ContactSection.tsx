@@ -204,7 +204,7 @@ export default function ContactSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open Sonic Prints HQ in Google Maps"
-              className="group relative block h-full min-h-[380px] overflow-hidden rounded-[28px] border border-cream/10 bg-[#0b2414]"
+              className="group relative block h-full min-h-[380px] overflow-hidden rounded-[28px] border border-cream/10 bg-[var(--brand-ink-soft)]"
             >
               {/* Google's place card is cropped off the top; the map is a non-interactive preview. */}
               <iframe
@@ -218,7 +218,7 @@ export default function ContactSection() {
               />
               {/* Brand tint + vignette */}
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink/25 mix-blend-multiply" />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,20,8,0.75))]" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,color-mix(in_srgb,var(--brand-ink)_75%,transparent))]" />
 
               {/* Location card */}
               <span className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-2xl border border-cream/10 bg-ink/80 p-4 backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:p-5">
