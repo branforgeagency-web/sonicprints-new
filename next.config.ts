@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Dev only: lets the site hydrate when opened via the LAN IP instead of localhost.
+  allowedDevOrigins: ["192.168.1.24"],
   experimental: {
     agentFeedback: true,
   },

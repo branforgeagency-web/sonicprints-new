@@ -15,65 +15,37 @@ interface Review {
   kit: string;
 }
 
-// PLACEHOLDER reviews — replace with real customer reviews (with permission) before launch.
+// Customer reviews supplied by SonicPrints — keep the wording exactly as given.
 const REVIEWS: Review[] = [
   {
     quote:
-      "SonicPrints handled our whole rebrand roll-out — business cards, letterheads, signage and team tees all arrived on time and perfectly on-colour.",
-    name: "Priya Nair",
-    role: "Marketing Lead, Northwind Studio",
+      "SonicPrints handled our complete brand printing requirements — business cards, letterheads, signage and team T-shirts. Everything was delivered on time with consistent colours.",
+    name: "Karthik",
+    role: "Business Owner, Coimbatore",
     kit: "Brand Identity Kit",
   },
   {
     quote:
-      "Our exhibition booth was the one people stopped at. The backdrop, standees and badges looked premium and were set up in minutes.",
-    name: "Arjun Mehta",
-    role: "Events Manager, Bluepeak",
+      "Our exhibition booth looked fantastic. The backdrop, standees and badges were professionally printed and helped our brand stand out.",
+    name: "Praveen Kumar",
+    role: "Event Manager, Coimbatore",
     kit: "Event & Exhibition Kit",
   },
   {
     quote:
-      "New joiners now get a welcome bag with a tee, cap, notebook and lanyard. It sounds small, but people post it on day one.",
-    name: "Sara Thomas",
-    role: "People & Culture, Kinetic Labs",
+      "We ordered customised T-shirts, caps, notebooks and lanyards for our employees. The print quality and finishing were excellent.",
+    name: "Divya",
+    role: "HR Manager, Coimbatore",
     kit: "Team & Employee Kit",
   },
   {
     quote:
-      "The packaging kit turned our plain shipping boxes into something customers film. Labels, tape and tissue — all matching, all sharp.",
-    name: "Rahul Verma",
-    role: "Founder, Oatly Goods",
+      "SonicPrints helped us create customised packaging with printed labels, tapes and boxes. The quality and branding consistency were impressive.",
+    name: "Arun",
+    role: "Founder, Coimbatore",
     kit: "Packaging Kit",
   },
-  {
-    quote: "Fast proofs, honest advice on paper stock and zero surprises on the invoice. Exactly what you want from a print partner.",
-    name: "Neha Kapoor",
-    role: "Brand Manager, Lumen & Co.",
-    kit: "Stationery Kit",
-  },
-  {
-    quote: "Our corporate gifts actually get used — the bottles and diaries are on every client's desk months later.",
-    name: "Vikram Rao",
-    role: "Director, Atlas Partners",
-    kit: "Corporate Gift Kit",
-  },
-  {
-    quote: "Shelf talkers and counter displays went up across 14 stores in a week. Sales on the featured range jumped straight away.",
-    name: "Ananya Iyer",
-    role: "Retail Lead, Fresh Basket",
-    kit: "Retail & Point-of-Sale Kit",
-  },
-  {
-    quote: "Print and digital finally match — our social templates and business cards feel like one brand for the first time.",
-    name: "Karan Shah",
-    role: "Co-founder, Pixelhaus",
-    kit: "Digital Brand Assets Kit",
-  },
 ];
-
-const FEATURED = REVIEWS.slice(0, 4);
-const ROW_A = REVIEWS.slice(0, 4).concat(REVIEWS.slice(4, 6));
-const ROW_B = REVIEWS.slice(4).concat(REVIEWS.slice(1, 3));
 
 const SLIDE_MS = 7000;
 const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
@@ -197,18 +169,17 @@ function ReviewCard({ review, index }: { review: Review; index: number }) {
   );
 }
 
-function MarqueeRow({ items, reverse }: { items: Review[]; reverse?: boolean }) {
+/** Four copies keep the loop gap-free on wide screens; only the first is read out. */
+function MarqueeRow({ items }: { items: Review[] }) {
   return (
     <div className="group/row flex overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
       <div
-        className={`flex w-max animate-[reviews-scroll_60s_linear_infinite] group-hover/row:[animation-play-state:paused] motion-reduce:animate-none ${
-          reverse ? "[animation-direction:reverse]" : ""
-        }`}
+        className="flex w-max animate-[reviews-scroll_60s_linear_infinite] group-hover/row:[animation-play-state:paused] motion-reduce:animate-none"
       >
-        {[0, 1].map((copy) =>
+        {[0, 1, 2, 3].map((copy) =>
           items.map((review, i) => (
-            <div key={`${copy}-${i}`} aria-hidden={copy === 1 || undefined} className="flex">
-              <ReviewCard review={review} index={i + (reverse ? 3 : 0)} />
+            <div key={`${copy}-${i}`} aria-hidden={copy > 0 || undefined} className="flex">
+              <ReviewCard review={review} index={i} />
             </div>
           )),
         )}
@@ -228,8 +199,8 @@ export default function Reviews() {
   const [featureRef, featureShown] = useReveal<HTMLDivElement>(0.25);
   const sectionRef = useRef<HTMLElement>(null);
 
-  const go = (step: number) => setActive((i) => (i + step + FEATURED.length) % FEATURED.length);
-  const review = FEATURED[active];
+  const go = (step: number) => setActive((i) => (i + step + REVIEWS.length) % REVIEWS.length);
+  const review = REVIEWS[active];
 
   // Soft spotlight that follows the cursor across the section.
   const onSectionMove = (e: PointerEvent<HTMLElement>) => {
@@ -264,12 +235,13 @@ export default function Reviews() {
                 headShown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
               }`}
             >
-              <span className="h-px w-8 bg-current" /> Client Reviews
+              <span className="h-px w-8 bg-current" /> Testimonials
             </p>
-            <h2 className="text-[clamp(44px,8vw,128px)] leading-[0.88] font-extrabold tracking-[-0.055em]">
+            <h2 className="text-[clamp(36px,6.4vw,104px)] leading-[0.92] font-extrabold tracking-[-0.055em]">
               {[
                 { text: "Trusted by", className: "" },
-                { text: "bold brands.", className: "font-serif font-normal italic tracking-[-0.03em] text-accent" },
+                { text: "Businesses Across", className: "" },
+                { text: "Coimbatore.", className: "font-serif font-normal italic tracking-[-0.03em] text-accent" },
               ].map((line, i) => (
                 <span key={line.text} className="block overflow-hidden pb-[0.08em]">
                   <span
@@ -278,7 +250,7 @@ export default function Reviews() {
                     }`}
                     style={{ transitionDelay: `${120 + i * 120}ms` }}
                   >
-                    {line.text}
+                    {line.text}{" "}
                   </span>
                 </span>
               ))}
@@ -290,7 +262,8 @@ export default function Reviews() {
             }`}
             style={{ transitionDelay: "400ms" }}
           >
-            From business cards to exhibition booths — here&apos;s what teams say after their kits arrive.
+            From business cards to exhibition booths, SonicPrints provides reliable printing and branding solutions for businesses
+            across Coimbatore.
           </p>
         </div>
 
@@ -358,7 +331,7 @@ export default function Reviews() {
                 <div className="flex items-center gap-5">
                   {/* Progress segments: the active one fills, then advances the slide */}
                   <div className="flex items-center gap-2" aria-hidden="true">
-                    {FEATURED.map((_, i) => (
+                    {REVIEWS.map((_, i) => (
                       <button
                         key={i}
                         type="button"
@@ -382,7 +355,7 @@ export default function Reviews() {
                     ))}
                   </div>
                   <span className="font-mono text-xs text-cream/60 tabular-nums">
-                    {String(active + 1).padStart(2, "0")} / {String(FEATURED.length).padStart(2, "0")}
+                    {String(active + 1).padStart(2, "0")} / {String(REVIEWS.length).padStart(2, "0")}
                   </span>
                 </div>
               </div>
@@ -397,10 +370,9 @@ export default function Reviews() {
         </div>
       </div>
 
-      {/* Endless rows of review cards */}
+      {/* Endless row of review cards */}
       <div className="relative mt-[clamp(40px,6vw,80px)]">
-        <MarqueeRow items={ROW_A} />
-        <MarqueeRow items={ROW_B} reverse />
+        <MarqueeRow items={REVIEWS} />
       </div>
     </section>
   );
