@@ -27,7 +27,8 @@ const poppins = localFont({
   display: "swap",
 });
 
-const WORDS = ["cards.", "mugs.", "tees.", "boxes.", "banners.", "anything."] as const;
+// "anything." comes first so the full headline is what loads (and what search engines read).
+const WORDS = ["anything.", "cards.", "mugs.", "tees.", "boxes.", "banners."] as const;
 const WORD_MS = 1900;
 const LOADER_MS = 1400;
 

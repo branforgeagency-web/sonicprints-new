@@ -344,3 +344,13 @@ body {
     transform: scale(1);
   }
 }
+
+/* landing pages: banner photo settles into place on load */
+@keyframes landing-photo {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}

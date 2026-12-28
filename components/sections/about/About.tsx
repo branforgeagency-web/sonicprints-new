@@ -14,15 +14,18 @@ import { PRESS_COLOR_CHIPS, THEME_COLORS } from "@/theme";
 /* ------------------------------------------------------------------ */
 
 const TITLE = ["About", "Us"];
-const LABEL = "Custom printing for brands, teams, events & individuals";
+const LABEL = "Custom printing for brands, teams, events & individuals in Coimbatore";
 const LEAD = {
   bold: "Print Anything:",
-  text: "Bags, caps, standees, apparel, packaging, ID cards and signage — printed sharp, colour-matched and ready to use.",
+  text: "From digital printing Coimbatore businesses rely on to customised bags, caps, standees, apparel, packaging, ID cards and signage — we deliver sharp prints with consistent colours and professional finishing.",
 };
+const SOLUTIONS =
+  "Our printing solutions include digital printing, offset printing Coimbatore businesses need for bulk production, and advanced custom printing techniques.";
+const METHODS_LABEL = "Printing Technologies:";
 const METHODS = ["Offset", "Digital", "Screen", "DTF", "Sublimation", "Foil & UV"];
 const HEADING = ["Built Around", "Your Brand"];
 const BODY =
-  "At SonicPrints, we print on whatever you bring us — from single custom gifts to bulk rollouts across every branch. One crew handles design, proof approval, production, 3-point quality checks and doorstep delivery.";
+  "At SonicPrints, we provide customised printing solutions for everything from single custom gifts to bulk brand rollouts. Whether you need digital printing press in Coimbatore for quick printing requirements or offset printing for large-volume projects, our team handles design, proof approval, production, quality checks and doorstep delivery.";
 const PILLARS = [
   "Free layout help & proof approval before printing",
   "Consistent brand colours across every repeat order",
@@ -64,12 +67,20 @@ const CSS = `
   --r-side: clamp(25px, 3.2vw, 46px);
   position: relative;
   isolation: isolate;
+  /* Grows with the copy; never shorter than the screen so it covers the pinned hero. */
+  display: grid;
+  grid-template-columns: minmax(250px, 23%) minmax(0, 1fr) minmax(280px, 26%);
+  grid-template-rows: auto minmax(300px, 1fr) auto;
+  grid-template-areas:
+    "title title aside"
+    "left main aside"
+    "left stats aside";
+  column-gap: clamp(24px, 2.8vw, 52px);
   width: 100%;
-  height: 100svh;
-  min-height: 480px;
+  min-height: 100svh;
   overflow: hidden;
   margin: 0;
-  padding: 0;
+  padding: clamp(76px, 10svh, 112px) 3.65% 76px;
   border: 0;
   background: ${THEME_COLORS.paper};
   color: var(--brand-ink);
@@ -156,11 +167,10 @@ const CSS = `
 
 /* Title */
 .nf-title {
-  position: absolute;
-  top: 9%;
-  left: 3.65%;
+  position: relative;
+  grid-area: title;
   z-index: 5;
-  margin: 0;
+  margin: 0 0 clamp(20px, 3.6vh, 40px);
   font-family: var(--font-sans);
   font-size: clamp(48px, 6.4vw, 104px);
   font-weight: 800;
@@ -193,18 +203,16 @@ const CSS = `
 
 /* Left copy */
 .nf-left {
-  position: absolute;
-  left: 3.7%;
-  top: 47%;
+  position: relative;
+  grid-area: left;
   z-index: 4;
-  width: min(245px, 21vw);
 }
 .nf-copy {
   margin: 0;
-  font-size: clamp(10.5px, 0.86vw, 13.5px);
+  font-size: clamp(13px, 0.95vw, 15px);
   font-weight: 400;
-  line-height: 1.46;
-  letter-spacing: -0.02em;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   opacity: 0;
   transform: translateY(18px);
 }
@@ -213,8 +221,8 @@ const CSS = `
   color: color-mix(in srgb, var(--brand-ink) 72%, transparent);
 }
 .nf-pos {
-  margin-bottom: clamp(18px, 3.6vh, 34px);
-  font-size: clamp(11px, 0.92vw, 14px);
+  margin-bottom: clamp(14px, 2.4vh, 24px);
+  font-size: clamp(15px, 1.15vw, 18px);
   font-weight: 700;
   line-height: 1.32;
   color: var(--brand-ink);
@@ -222,11 +230,18 @@ const CSS = `
 .nf-copy strong {
   font-weight: 600;
 }
+.nf-solutions {
+  margin-top: 12px;
+}
+.nf-methods-label {
+  margin-top: clamp(14px, 2.4vh, 22px);
+  font-weight: 600;
+}
 .nf-methods {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: clamp(14px, 2.4vh, 22px);
+  margin-top: 9px;
   opacity: 0;
   transform: translateY(14px);
 }
@@ -234,10 +249,8 @@ const CSS = `
   padding: 3px 8px;
   border: 1px solid color-mix(in srgb, var(--brand-ink) 16%, transparent);
   border-radius: 999px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   color: color-mix(in srgb, var(--brand-ink) 72%, transparent);
 }
 .nf-root.is-in .nf-label {
@@ -285,12 +298,9 @@ const CSS = `
 /* Main image */
 .nf-main {
   --scale: 1.055;
-  position: absolute;
-  top: 28%;
-  left: 26.45%;
-  width: 43.25%;
-  height: 49%;
-  min-height: 205px;
+  position: relative;
+  grid-area: main;
+  min-height: 300px;
   z-index: 2;
   background: ${THEME_COLORS.paperCard};
   border-radius: var(--r-main);
@@ -300,6 +310,8 @@ const CSS = `
   border-radius: var(--r-main);
 }
 .nf-main img {
+  position: absolute;
+  inset: 0;
   object-position: center 58%;
   transform: translate3d(calc(var(--mouse-x) * -8px), calc(var(--mouse-y) * -6px), 0) scale(var(--scale));
 }
@@ -312,11 +324,11 @@ const CSS = `
 
 /* Stats strip below the main image */
 .nf-stats {
-  position: absolute;
-  top: 80.5%;
-  left: 26.45%;
-  width: 43.25%;
+  position: relative;
+  grid-area: stats;
   z-index: 4;
+  align-self: start;
+  margin-top: 26px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.4vw, 22px);
@@ -348,11 +360,8 @@ const CSS = `
 
 /* Right panel */
 .nf-aside {
-  position: absolute;
-  top: 22.5%;
-  left: 72.35%;
-  width: 24.5%;
-  max-width: 390px;
+  position: relative;
+  grid-area: aside;
   z-index: 3;
 }
 .nf-side {
@@ -402,12 +411,11 @@ const CSS = `
   animation: nf-rise 900ms var(--ease-out) 810ms both;
 }
 .nf-body {
-  max-width: 355px;
   margin: clamp(12px, 2.2vh, 20px) 0 0;
-  font-size: clamp(10.5px, 0.84vw, 13px);
+  font-size: clamp(13px, 0.95vw, 15px);
   font-weight: 400;
-  line-height: 1.48;
-  letter-spacing: -0.015em;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   color: color-mix(in srgb, var(--brand-ink) 80%, transparent);
   opacity: 0;
   transform: translateY(14px);
@@ -425,7 +433,7 @@ const CSS = `
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: clamp(10px, 0.8vw, 12.5px);
+  font-size: clamp(12px, 0.86vw, 14px);
   line-height: 1.38;
   color: color-mix(in srgb, var(--brand-ink) 85%, transparent);
 }
@@ -541,58 +549,32 @@ const CSS = `
 /* Tablet */
 @media (max-width: 900px) {
   .nf-root {
-    height: auto;
-    min-height: 100svh;
-    padding: 52px 24px 52px;
-    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-template-areas:
+      "title title"
+      "main main"
+      "stats stats"
+      "left aside";
+    column-gap: 36px;
+    padding: 64px 24px 56px;
   }
   .nf-title {
-    position: relative;
-    top: auto;
-    left: auto;
     font-size: clamp(48px, 10vw, 84px);
-    line-height: 0.95;
   }
   .nf-main {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 68%;
     height: 390px;
-    min-height: 0;
-    margin-top: 22px;
-    margin-left: auto;
   }
-  .nf-stats {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 68%;
-    margin-top: 22px;
-    margin-left: auto;
-  }
-  .nf-left {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 31%;
-    margin-top: -310px;
-    padding-right: 20px;
-  }
-  .nf-label {
-    margin-bottom: 16px;
-  }
+  .nf-left,
   .nf-aside {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 64%;
-    max-width: none;
-    margin-top: 84px;
-    margin-left: auto;
+    margin-top: 44px;
   }
-  .nf-side {
-    height: 210px;
+  .nf-copy,
+  .nf-body {
+    font-size: 14px;
+  }
+  .nf-pos {
+    font-size: 17px;
   }
   .nf-index {
     display: none;
@@ -602,61 +584,43 @@ const CSS = `
 /* Mobile */
 @media (max-width: 620px) {
   .nf-root {
-    padding: 40px 16px 44px;
+    --r-main: 27px;
+    --r-side: 27px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "main"
+      "stats"
+      "left"
+      "aside";
+    padding: 56px 16px 48px;
   }
   .nf-title {
     font-size: clamp(44px, 14vw, 66px);
-    letter-spacing: -0.045em;
-  }
-  .nf-root {
-    --r-main: 27px;
-    --r-side: 27px;
   }
   .nf-main {
-    width: 100%;
     height: min(70vw, 330px);
-    margin-top: 24px;
+    min-height: 0;
   }
   .nf-stats {
-    width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    margin-top: 22px;
-    margin-left: 0;
   }
   .nf-left {
-    width: 100%;
-    margin-top: 28px;
-    padding: 0;
-    display: block;
-  }
-  .nf-label {
-    margin-bottom: 10px;
-  }
-  .nf-pos {
-    margin-bottom: 12px;
-  }
-  .nf-aside {
-    width: 100%;
-    margin-top: 44px;
+    margin-top: 32px;
   }
   .nf-side {
     height: min(51vw, 245px);
   }
-  .nf-right-text {
-    padding-top: 25px;
-  }
   .nf-heading {
     font-size: clamp(34px, 10vw, 53px);
   }
-  .nf-body {
-    max-width: 88%;
-    margin-top: 25px;
-  }
   .nf-copy,
   .nf-body {
-    font-size: 11px;
-    line-height: 1.48;
+    font-size: 15px;
+  }
+  .nf-pillars li {
+    font-size: 14px;
   }
 }
 
@@ -761,7 +725,7 @@ export default function About() {
       <h2 id="about-title" className="nf-title">
         {TITLE.map((line) => (
           <span key={line} className="nf-title-mask">
-            <span className="nf-title-line">{line}</span>
+            <span className="nf-title-line">{line} </span>
           </span>
         ))}
       </h2>
@@ -787,7 +751,11 @@ export default function About() {
         <p className="nf-copy nf-lead">
           <strong>{LEAD.bold}</strong> {LEAD.text}
         </p>
-        <div className="nf-methods" aria-label="Printing methods">
+        <p className="nf-copy nf-lead nf-solutions">{SOLUTIONS}</p>
+        <p id="about-methods" className="nf-copy nf-lead nf-methods-label">
+          {METHODS_LABEL}
+        </p>
+        <div className="nf-methods" role="group" aria-labelledby="about-methods">
           {METHODS.map((m) => (
             <span key={m}>{m}</span>
           ))}
@@ -804,7 +772,7 @@ export default function About() {
           <div className="nf-heading-mask">
             <h3 className="nf-heading">
               {HEADING.map((line) => (
-                <span key={line}>{line}</span>
+                <span key={line}>{line} </span>
               ))}
             </h3>
           </div>
